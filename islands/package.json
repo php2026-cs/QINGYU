@@ -1,0 +1,10 @@
+{
+  "name": "qingyu-islands",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

@@ -6,6 +6,14 @@
 
 [紫金黄昏](docs/dusk.jpg) · [蓝夜与窗灯](docs/night.jpg)
 
+## 晴屿 · 岛屿之旅
+
+[打开六岛测评](https://php2026-cs.github.io/QINGYU/islands/) · [原版梦屿](https://php2026-cs.github.io/QINGYU/)
+
+可拖动旋转地图，右键平移，滚轮缩放。开始后跟随小晴自动过桥，或切换手动并按住 W 前进。问卷、自由倾诉和 12 个固定问题均由浏览器在本地处理。公开版不连接 AI 服务，不上传回答或音视频，仅供自我回顾，不能用于诊断。
+
+测评源码位于 `islands/`。使用 Node.js 22 或 24，在该目录运行 `npm install && npm run build`，生成独立的 `docs/islands/index.html`。梦屿和晴屿分别构建。
+
 ## 运行
 
 建议使用 Node.js 22 或 24，以及支持 WebGL 2 的现代浏览器。

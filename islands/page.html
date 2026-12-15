@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>晴屿 · 岛屿之旅</title>
+    <style>
+      :root {
+        --ink: #603f56;
+        --sub: #896378;
+        --paper: #fff9ed;
+        --line: #a867772d;
+        --berry: #75455e;
+        --glass: #fff8ecbf;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: linear-gradient(#d5c2eb, #ffe0c2, #eab3c5);
+        font:
+          15px/1.65 "Microsoft YaHei UI",
+          "PingFang SC",
+          sans-serif;
+        margin: 0;
+        color: var(--ink);
+        overflow: hidden;
+        user-select: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      textarea,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button {
+        border: 0;
+        background: none;
+        cursor: pointer;
+        transition:
+          background 0.18s,
+          box-shadow 0.18s,
+          scale 0.18s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        padding: 0;
+      }
+      button:hover {
+        scale: 1.035;
+      }
+      button:active {
+        scale: 0.98;
+      }
+      button:disabled {
+        opacity: 0.52;
+        cursor: wait;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #338b91;
+        outline-offset: 3px;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      #world {
+        position: fixed;
+        inset: 0;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+        width: 100%;
+        height: 100%;
+      }
+      #world:active {
+        cursor: grabbing;
+      }
+      header,
+      .tools,
+      .brand,
+      .row,
+      .line,
+      .between,
+      .hud {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        position: fixed;
+        top: clamp(16px, 4vh, 46px);
+        left: 3.6%;
+        right: 3.6%;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      header > * {
+        pointer-events: auto;
+      }
+      .brand {
+        gap: 11px;
+      }
+      .brand svg {
+        width: 50px;
+        height: 50px;
+        stroke-width: 1.35;
+      }
+      .brand b {
+        font:
+          600 27px/1.2 STSong,
+          SimSun,
+          serif;
+        letter-spacing: 6px;
+      }
+      .brand small {
+        display: block;
+        font: 11px/1.6 Georgia;
+        letter-spacing: 3px;
+      }
+      .tools {
+        gap: 9px;
+      }
+      .round,
+      .pill,
+      .label,
+      .hud {
+        border-radius: 36px;
+        border: 1px solid #fff9edb8;
+        background: var(--glass);
+        box-shadow: 0 3px 15px #965b7910;
+        backdrop-filter: blur(12px);
+      }
+      .round {
+        width: 43px;
+        height: 43px;
+      }
+      .pill {
+        height: 43px;
+        font-size: 14px;
+        padding: 0 18px;
+      }
+      .round:hover,
+      .pill:hover,
+      .label:hover,
+      .opt:hover {
+        background: #fffaf0;
+      }
+      .on,
+      .on:hover {
+        color: white;
+        background: var(--berry);
+      }
+      .label {
+        position: fixed;
+        left: 0;
+        top: 0;
+        gap: 7px;
+        font-size: 13px;
+        letter-spacing: 1.8px;
+        line-height: 1;
+        padding: 9px 13px;
+        box-shadow: 0 3px 14px #7e385021;
+        color: #69465e;
+        background: #fff9ecf0;
+      }
+      .label:before {
+        content: "";
+        height: 7px;
+        width: 7px;
+        border-radius: 2px;
+        background: #d78c73;
+        rotate: 45deg;
+      }
+      #dock,
+      #road,
+      #mini {
+        position: fixed;
+        left: 50%;
+        bottom: max(3.8vh, 18px);
+        transform: translateX(-50%);
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+      .main {
+        color: #fff9ec;
+        background: linear-gradient(110deg, #86536a, #69415f);
+        padding: 12px 23px;
+        border-radius: 32px;
+        box-shadow: 0 6px 20px #71334726;
+        letter-spacing: 1.3px;
+        font-weight: 500;
+        min-height: 46px;
+      }
+      #start {
+        font-size: 18px;
+        letter-spacing: 3px;
+        min-width: 244px;
+        min-height: 59px;
+        gap: 18px;
+        box-shadow:
+          0 0 0 4px #fff7e862,
+          0 9px 29px #80395d42;
+        border: 1px solid #fff2e1;
+      }
+      #start svg:first-child {
+        stroke: #ffdc99;
+        width: 23px;
+        height: 23px;
+      }
+      #start svg:last-child {
+        width: 22px;
+      }
+      .hints {
+        font-size: 13px;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+      .hints span {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .hints svg {
+        width: 16px;
+        height: 16px;
+      }
+      #left,
+      #right {
+        position: fixed;
+        bottom: max(4vh, 20px);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #left {
+        left: 3.6%;
+      }
+      #right {
+        right: 3.6%;
+      }
+      .stack {
+        display: flex;
+        border-radius: 28px;
+        background: var(--glass);
+        border: 1px solid #fffaee;
+        overflow: hidden;
+      }
+      .stack button {
+        height: 41px;
+        width: 41px;
+      }
+      .stack button:hover {
+        background: #fff9ed;
+      }
+      #road {
+        background: #fffbf0ed;
+        border-radius: 26px;
+        padding: 16px 24px;
+        min-width: 315px;
+        gap: 10px;
+      }
+      .track {
+        height: 4px;
+        background: #8e536920;
+        border-radius: 50px;
+        overflow: hidden;
+        width: 100%;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: #c97675;
+        width: 0%;
+      }
+      #hold {
+        touch-action: none;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .line {
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      .row {
+        justify-content: center;
+      }
+      .hud {
+        padding: 9px 17px;
+        font-size: 14px;
+      }
+      #panel,
+      dialog {
+        color: var(--ink);
+        background: linear-gradient(150deg, #fffdf5fa, #fff3e9f7);
+        box-shadow: 0 18px 72px #77365430;
+        border: 1px solid #fffef6;
+        border-radius: 30px;
+        padding: 30px;
+        max-width: calc(100vw - 28px);
+        overflow: auto;
+        overscroll-behavior: contain;
+        backdrop-filter: blur(18px);
+        scrollbar-width: thin;
+        scrollbar-color: #c893993d transparent;
+        user-select: text;
+      }
+      #panel {
+        width: 423px;
+        position: fixed;
+        right: 4%;
+        top: 54%;
+        translate: 0 -50%;
+        max-height: 78dvh;
+        animation: in 0.36s ease;
+      }
+      dialog {
+        width: 485px;
+        max-height: 88dvh;
+      }
+      dialog::backdrop {
+        background: #4f304a4d;
+        backdrop-filter: blur(4px);
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          600 25px/1.53 STSong,
+          SimSun,
+          serif;
+        letter-spacing: 1px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      h3 {
+        font-size: 16px;
+        font-weight: 500;
+      }
+      p {
+        line-height: 1.88;
+      }
+      small,
+      .muted,
+      .text {
+        color: var(--sub);
+        font-size: 13px;
+      }
+      .text {
+        padding: 5px 0;
+        border-bottom: 1px solid #80516840;
+      }
+      .tag {
+        color: #a25c61;
+        font-size: 13px;
+        letter-spacing: 2px;
+      }
+      .flow {
+        display: grid;
+        gap: 16px;
+      }
+      .group {
+        display: grid;
+        gap: 9px;
+      }
+      .opt {
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: #ffffff77;
+        padding: 11px 15px;
+        justify-content: flex-start;
+        white-space: normal;
+        text-align: left;
+      }
+      .opt i {
+        border-radius: 50%;
+        height: 14px;
+        width: 14px;
+        border: 1px solid #bc8f97;
+        flex: none;
+        margin-right: 4px;
+      }
+      .opt.selected {
+        background: #eaf2e9;
+        border-color: #75a59e;
+      }
+      .selected i {
+        border: 4px solid #4d918b;
+      }
+      textarea,
+      select,
+      input[type="text"] {
+        background: #fffcf6;
+        border: 1px solid #a2616f38;
+        border-radius: 15px;
+        padding: 13px;
+        width: 100%;
+        resize: vertical;
+        outline-color: #60a19b;
+      }
+      textarea {
+        min-height: 116px;
+        font-size: 16px;
+        user-select: text;
+      }
+      a {
+        color: #317571;
+      }
+      hr {
+        width: 100%;
+        border: none;
+        border-top: 1px solid var(--line);
+        margin: 0;
+      }
+      video,
+      audio {
+        width: 100%;
+        max-height: 150px;
+        border-radius: 14px;
+      }
+      pre,
+      .letter {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: inherit;
+        line-height: 1.86;
+        margin: 0;
+      }
+      .note {
+        background: #f3e3da94;
+        border-radius: 14px;
+        padding: 12px 15px;
+        line-height: 1.75;
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      summary + * {
+        margin-top: 12px;
+      }
+      input {
+        accent-color: #75455e;
+      }
+      .warn {
+        color: #973851;
+      }
+      .touch {
+        display: none;
+      }
+      .night .brand,
+      .night .hints {
+        color: #fff8df;
+      }
+      .flat #flat {
+        display: block;
+      }
+      .flat #world,
+      .flat #right,
+      .flat .label,
+      .flat .hints {
+        display: none;
+      }
+      #flat {
+        display: none;
+        position: fixed;
+        left: 5%;
+        top: 30%;
+        max-width: 315px;
+      }
+      @media (pointer: coarse) {
+        .touch {
+          display: flex;
+        }
+        .desktop {
+          display: none;
+        }
+      }
+      @media (max-width: 830px) {
+        .tools {
+          gap: 6px;
+        }
+        #panel {
+          right: 2%;
+          width: 390px;
+          padding: 22px;
+        }
+        .hints {
+          font-size: 12px;
+          gap: 9px;
+        }
+        .round {
+          width: 39px;
+          height: 39px;
+        }
+        .pill {
+          padding: 0 12px;
+          height: 39px;
+        }
+        #left,
+        #right {
+          bottom: 112px;
+        }
+        .label {
+          font-size: 12px;
+          padding: 7px 10px;
+        }
+      }
+      @media (max-width: 650px), (max-aspect-ratio: 94/100) {
+        #panel {
+          top: auto;
+          bottom: 10px;
+          left: 50%;
+          translate: -50% 0;
+          width: 96vw;
+          max-height: 56dvh;
+          border-radius: 23px;
+          padding: 18px 21px;
+        }
+        .flow {
+          gap: 12px;
+        }
+        dialog {
+          padding: 22px;
+        }
+        .brand svg {
+          width: 37px;
+          height: 37px;
+        }
+        .brand b {
+          font-size: 21px;
+        }
+        .brand small {
+          font-size: 8px;
+        }
+        .brand {
+          gap: 4px;
+        }
+        .tools .pill {
+          font-size: 0;
+          gap: 0;
+          width: 39px;
+        }
+        .opt {
+          padding: 9px 11px;
+        }
+        .group {
+          gap: 7px;
+        }
+        #left,
+        #right {
+          bottom: 151px;
+        }
+        .hints {
+          font-size: 11px;
+          letter-spacing: 0;
+        }
+        .hud {
+          font-size: 13px;
+          padding: 8px 10px;
+        }
+        .hud svg {
+          display: none;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .tools {
+          gap: 4px;
+        }
+        #start {
+          min-height: 53px;
+        }
+        .label {
+          font-size: 11px;
+          letter-spacing: 0;
+        }
+        .flat #flat {
+          top: 15%;
+        }
+      }
+      @media (max-height: 595px) {
+        header {
+          top: 9px;
+        }
+        #panel {
+          max-height: 79dvh;
+          top: auto;
+          bottom: 7px;
+          translate: 0 0;
+          left: auto;
+          right: 10px;
+          width: 45%;
+          min-width: min(320px, 92vw);
+          padding: 16px;
+        }
+        .hints {
+          display: none;
+        }
+        #left,
+        #right {
+          bottom: 12px;
+        }
+        .label {
+          display: none;
+        }
+        #start {
+          min-width: 175px;
+          min-height: 42px;
+          font-size: 15px;
+          padding: 8px 14px;
+        }
+        #dock {
+          bottom: 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="world" aria-label="晴屿三维群岛"></canvas>
+    <div id="labels"></div>
+    <div id="flat">设备未能启动 WebGL，已切换到文字测评。请在支持硬件加速的浏览器中打开以探索群岛。</div>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 48">
+          <path
+            d="M4 32h40M10 37h28M19 42h10M8 32l8-11 6 6 8-12 10 17M8 24a16 16 0 0 1 32-1M24 2v3M6 8l3 3m33-3-3 3"
+          />
+          <circle cx="19" cy="15" r="3" fill="currentColor" />
+        </svg>
+        <div><b>晴屿</b><small>QINGYU</small></div>
+      </div>
+      <button id="back" hidden class="hud" title="暂停或离开旅程"></button>
+      <div class="tools">
+        <button id="sound" class="round" title="环境音乐"></button
+        ><button id="light" class="round" title="切换昼夜"></button
+        ><button id="help" class="pill" title="寻求支持"></button
+        ><button id="settings" class="round" title="体验设置"></button>
+      </div>
+    </header>
+    <div id="dock">
+      <button class="main" id="start"></button>
+      <div class="hints desktop">
+        <span id="hint1"></span><span id="hint2"></span><span id="hint3"></span>
+      </div>
+      <div class="hints touch">单指旋转　·　双指平移与缩放　·　轻触岛屿探索</div>
+    </div>
+    <div id="left"><button id="fast" class="pill">快速测评</button></div>
+    <div id="right">
+      <button id="pan" class="round" title="切换拖动平移"></button
+      ><button id="reset" class="round" title="回到全景"></button>
+      <div class="stack">
+        <button id="minus" title="缩小"></button><button id="plus" title="放大"></button>
+      </div>
+    </div>
+    <div id="road" hidden>
+      <div class="between" style="width: 100%">
+        <b id="dest"></b><button id="skip" class="text">直接到达</button>
+      </div>
+      <div class="track"><i id="meter"></i></div>
+      <div class="line">
+        <button id="auto" class="pill"></button><button id="hold" class="main">按住前进</button>
+      </div>
+      <small id="directions"></small>
+    </div>
+    <div id="mini" hidden><button class="main" id="resume">继续交流</button></div>
+    <section id="panel" hidden></section>
+    <dialog id="dialog"></dialog>
+  </body>
+</html>
