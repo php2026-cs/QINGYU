@@ -22,20 +22,20 @@ try {
 } catch (e) {
   document.body.classList.add("flat");
 }
-const ivory = 0xfff2da,
-  cream = 0xffdfb8,
-  coral = 0xeb9488,
-  rose = 0xf5b1ad,
-  red = 0xb2566a,
-  plum = 0x784865,
-  gold = 0xf5bc66,
-  green = 0x61acaa,
-  teal = 0x368b91,
-  mint = 0xa9d3b8,
-  blue = 0x94b7d1,
-  lilac = 0xbea5d9,
-  violet = 0x9078b2,
-  brown = 0x864956;
+const ivory = 0xfffaeb,
+  cream = 0xffe8ce,
+  coral = 0xf4a993,
+  rose = 0xf5c3ba,
+  red = 0xc97575,
+  plum = 0x8b6572,
+  gold = 0xe9ad65,
+  green = 0x9ccfbe,
+  teal = 0x529e9d,
+  mint = 0xb1d9d3,
+  blue = 0xb7cddf,
+  lilac = 0xc8bddd,
+  violet = 0x968aac,
+  brown = 0x855960;
 const points = [
     [0, 9],
     [-11.1, 4.4],
@@ -46,10 +46,22 @@ const points = [
   ].map(([x, z]) => V(x, 0, z)),
   sizes = [3.35, 3.95, 3.6, 3.8, 3.45, 3.3],
   names = ["初遇码头", "心情花园", "云间咖啡馆", "回忆森林", "星轨天台", "晴屿灯塔"];
-const hemi = new T.HemisphereLight(0xfff6fe, 0xf7cedf, 1.7),
-  sunlight = new T.DirectionalLight(0xffebcd, 2.05);
-sunlight.position.set(8, 14, -5);
+const hemi = new T.HemisphereLight(0xfff6fe, 0xe1dafa, 1.7),
+  sunlight = new T.DirectionalLight(0xfff1df, 2.05);
+sunlight.position.set(-12, 18, 6);
 scene.add(hemi, sunlight);
+if (renderer) {
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  sunlight.castShadow = true;
+  Object.assign(sunlight.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 0.1, far: 55 });
+  sunlight.shadow.camera.updateProjectionMatrix();
+  sunlight.shadow.mapSize.set(2048, 2048);
+  sunlight.shadow.bias = -0.00018;
+  sunlight.shadow.normalBias = 0.023;
+}
 scene.fog = new T.Fog(0xffdfcf, 75, 119);
 const staticRoot = new T.Group();
 scene.add(staticRoot);
@@ -95,7 +107,7 @@ const box = (p, c, x, y, z, a, b, d) =>
   ball = (p, c, x, y, z, a, b = a, d = a) =>
     mesh(
       p,
-      geo("s", () => new T.SphereGeometry(1, 16, 12)),
+      geo("s", () => new T.SphereGeometry(1, 32, 20)),
       c,
       x,
       y,
@@ -176,305 +188,228 @@ function arch(p, c, x, y, z, r, h, w = 0.23, depth = 0.35) {
   );
   return g;
 }
-function hanging(p, x, y, z, s = 1) {
-  cyl(p, gold, x, y - s / 2, z, 0.014, s);
-  gem(p, glow, x, y - s, z, 0.078, 0.15, 0.078);
-}
-function isle(i) {
-  let a = points[i],
-    r = sizes[i],
-    p = group(staticRoot, a.x, 0, a.z),
-    c = [coral, rose, blue, green, lilac, coral][i],
-    dark = [red, red, teal, teal, violet, red][i],
-    n = 24;
-  cyl(p, c, 0, -2.24, 0, r * 0.82, 3.94, r * 0.95, n);
-  cyl(p, dark, 0, -4.36, 0, r * 0.8, 0.32, r * 0.84, n);
-  cyl(p, c, 0, -5, 0, r * 0.41, 1, r * 0.79, 8);
-  cyl(p, dark, 0, -6.26, 0, 0.045, 1.6, r * 0.48, 8);
-  for (let [y, t, b, k] of [
-    [-0.55, 0.13, 0.99, cream],
-    [-0.39, 0.19, 1.02, c],
-    [-0.265, 0.07, 1.015, gold],
-    [-0.12, 0.24, 1.04, ivory],
-  ])
-    cyl(p, k, 0, y, 0, r * b, t, r * b, 48);
-  flatRing(p, gold, 0, 0.013, 0, r - 0.19, 0.022);
-  flatRing(p, cream, 0, 0.012, 0, r - 0.32, 0.03);
-  for (let j = 0; j < 16; j++) {
-    let q = group(p);
-    q.rotation.y = (j * pi) / 8;
-    let wall = group(q, 0, -3.99, r * 0.827);
-    wall.rotation.x = 0.116;
-    box(wall, dark, 0, 1.12, 0, 0.51, 2.24, 0.09);
-    cyl(wall, dark, 0, 2.24, 0, 0.255, 0.09).rotation.x = pi / 2;
-    arch(wall, c, 0, 0, 0.05, 0.25, 2.24, 0.075, 0.13);
-    if (j % 2 == 0) hanging(q, 0.4, -0.53, r * 1.02, 1.5 + rand() * 3.9);
-  }
-  shadow(p, 0, -1.2, 1.95, 1.3);
-  return p;
-}
-let bases = points.map((a, i) => isle(i));
-function pine(p, x, z, s, c = teal) {
-  let g = group(p, x, 0, z);
-  g.scale.setScalar(s);
-  shadow(g, 0.02, 0.18, 0.49, 0.55);
-  cyl(g, brown, 0, 0.37, 0, 0.099, 0.7);
-  cyl(g, c, 0, 0.99, 0, 0.51, 1.3, 0.19, 9);
-  cyl(g, c === teal ? green : mint, 0, 1.63, 0, 0.37, 1, 0.1, 9);
-  cyl(g, gold, 0, 2.11, 0, 0.181, 0.57, 0, 9);
-}
-function blossom(p, x, z, s, c = rose) {
-  let g = group(p, x, 0, z);
-  g.scale.setScalar(s);
-  shadow(g, 0, 0.18, 0.85, 0.73);
-  cyl(g, brown, 0, 0.85, 0, 0.118, 1.7, 0.07);
-  for (let j = 0; j < 8; j++) {
-    let a = j * 2.4,
-      h = 1.68 + rand() * 0.82,
-      r = 0.45 + rand() * 0.4;
-    let b = V(cos(a) * r, h, sin(a) * r);
-    line(g, brown, V(0, 0.75, 0), b, 0.05);
-    ball(g, [c, c, 0xffc5ba, coral][j % 4], ...b.toArray(), 0.68, 0.68, 0.67);
-  }
-  ball(g, c, 0, 2.5, 0, 0.88, 0.8, 0.88);
-  for (let i = -1; i <= 1; i++) hanging(g, i * 0.78, 1.94, 0.58, 0.48 + rand() * 0.63);
-}
-function lamp(p, x, z, s = 1) {
-  let g = group(p, x, 0, z);
-  g.scale.setScalar(s);
-  shadow(g, 0, 0.08, 0.21);
-  cyl(g, teal, 0, 0.5, 0, 0.055, 1);
-  cyl(g, gold, 0, 0.1, 0, 0.15, 0.2, 0.1);
-  ball(g, glow, 0, 1.14, 0, 0.174, 0.205, 0.174);
-  cyl(g, gold, 0, 1.35, 0, 0.22, 0.19, 0, 8);
-}
-function flowers(p, x, z, c, n = 14) {
-  for (let i = 0; i < n; i++) {
-    let a = i * 2.4,
-      r = rand() * 0.76,
-      b = x + r * cos(a),
-      d = z + r * sin(a),
-      s = 0.07 + rand() * 0.12;
-    ball(p, i % 3 ? mint : green, b, s * 0.52, d, s, s * 0.86, s);
-    ball(p, i % 3 ? c : ivory, b, s * 1.38, d, s * 0.49);
-  }
-}
-function bridge(i) {
-  let a = points[i],
-    b = points[i + 1],
-    u = b.clone().sub(a).normalize(),
-    start = a.clone().addScaledVector(u, sizes[i] - 0.2),
-    end = b.clone().addScaledVector(u, 0.2 - sizes[i + 1]),
-    len = start.distanceTo(end),
-    g = group(staticRoot, ...start.toArray());
-  g.rotation.y = Math.atan2(u.x, u.z);
-  box(g, cream, 0, -0.21, len / 2, 1.84, 0.31, len);
-  for (let j = 0; j < Math.ceil(len / 0.44); j++) {
-    let step = len / Math.ceil(len / 0.44);
-    box(g, ivory, 0, -0.05, (j + 0.5) * step, 1.93, 0.12, step - 0.014);
-  }
-  for (let k of [-1, 1]) {
-    box(g, gold, k * 0.926, -0.2, len / 2, 0.05, 0.065, len);
-    let span = arch(
-      g,
-      [rose, lilac, green, blue, coral][i],
-      k * 0.66,
-      -3.22,
-      len / 2,
-      Math.min(2.14, len / 2 - 0.16),
-      2.79 - Math.min(2.14, len / 2 - 0.16),
-      0.32,
-      0.41,
-    );
-    span.rotation.y = pi / 2;
-    for (let j = 0; j <= 4; j++) {
-      let z = (j * len) / 4;
-      box(g, j % 2 ? cream : rose, k * 0.88, 0.27, z, 0.16, 0.55, 0.16);
-      ball(g, j % 2 ? gold : glow, k * 0.88, 0.59, z, 0.101);
-    }
-    box(g, gold, k * 0.88, 0.39, len / 2, 0.046, 0.05, len);
-  }
-}
-for (let i = 0; i < 5; i++) bridge(i);
-function portal(p, c, r, h) {
-  arch(p, c, 0, 0, 0, r, h, 0.38, 0.52);
-  ring(p, gold, 0, h, 0.275, r + 0.11, 0.035, pi);
-  for (let k of [-1, 1]) {
-    box(p, gold, k * (r + 0.11), h / 2, 0.27, 0.052, h, 0.03);
-    for (let y of [0.16, h]) box(p, ivory, k * (r + 0.19), y, 0, 0.56, 0.19, 0.68);
-  }
-  for (let y of [h + r + 0.35, h + r + 0.57]) box(p, ivory, 0, y, 0, r * 2 + 1, 0.18, 0.84);
-  box(p, gold, 0, h + r + 0.45, 0, r * 2 + 0.9, 0.07, 0.8);
-}
-{
-  let g = bases[0],
-    p = group(g, 0, 0, -1.35);
-  portal(p, coral, 1.26, 2.37);
-  ring(p, gold, 0, 2.69, 0, 0.64, 0.047);
-  gem(p, glow, 0, 2.69, 0, 0.31, 0.53, 0.31);
-  hanging(p, 0, 3.8, 0, 0.48);
-  pine(g, -1.31, -2.18, 1);
-  pine(g, 2.26, -0.6, 0.8);
-  pine(g, 2.04, -1.65, 1.15);
-  flowers(g, 1.7, -0.3, coral);
-  flowers(g, -1.94, -1.76, rose);
-  for (let k of [-1, 1]) lamp(g, k * 1.75, 1.66);
-  for (let r of [0.84, 1.11, 1.23]) flatRing(g, gold, 0, 0.018, 0.47, r, 0.018);
-}
-let buds = [];
-{
-  let p = bases[1];
-  blossom(p, -1.38, -1, 1.52);
-  blossom(p, 1.25, -1.86, 1.08, 0xffc0bd);
-  for (let j = 0; j < 9; j++) {
-    let a = j * 0.269 - 1.076,
-      x = sin(a) * 2.86,
-      z = cos(a) * 2.86;
-    flowers(p, x, z, coral, 12);
-    let g = group(scene, x + points[1].x, 0, z + points[1].z);
-    cyl(g, teal, 0, 0.37, 0, 0.04, 0.74);
-    let head = group(g, 0, 0.79, 0);
-    buds.push(head);
-    for (let k = 0; k < 5; k++)
-      ball(head, k % 2 ? rose : ivory, 0.2 * sin((k * tau) / 5), 0.2 * cos((k * tau) / 5), 0, 0.16);
-    ball(head, gold, 0, 0, 0.075, 0.14);
-  }
-  for (let k of [-1, 1]) lamp(p, k * 2.85, -0.55, 1.3);
-}
-function tower(p, x, z, c, h, r, cafe = false) {
-  let g = group(p, x, 0, z);
-  shadow(g, 0, 0.4, r * 1.38);
-  cyl(g, c, 0, h / 2, 0, r, h, r);
-  for (let y of [0.16, h - 0.36, h - 0.12]) cyl(g, ivory, 0, y, 0, r + 0.12, 0.2);
-  for (let j = 0; j < 10; j++) {
-    let k = group(g);
-    k.rotation.y = (j * tau) / 10;
-    let height = h - 1.46;
-    box(k, cafe ? teal : red, 0, 0.58 + height / 2, r, 0.54, height, 0.069);
-    cyl(k, cafe ? teal : red, 0, 0.58 + height, r, 0.27, 0.07).rotation.x = pi / 2;
-    arch(k, cream, 0, 0.58, r + 0.042, 0.27, height, 0.055, 0.086);
-    box(k, gold, 0, 0.58 + height / 2, r + 0.067, 0.03, height, 0.04);
-    if (!cafe) box(k, ivory, r * 0.31, h / 2, r * 0.97, 0.115, h - 0.2, 0.13);
-  }
-  if (cafe) {
-    ball(g, green, 0, h, 0, r * 1.04, 1.5, r * 1.04);
-    for (let j = 0; j < 24; j++) {
-      let a = group(g);
-      a.rotation.y = (j * pi) / 12;
-      box(a, j % 2 ? ivory : coral, 0, h - 0.47, r + 0.22, 0.51, 0.12, 0.89).rotation.x = 0.44;
-      ball(a, j % 2 ? ivory : coral, 0, h - 0.68, r + 0.61, 0.255, 0.21, 0.115);
-    }
-    box(g, teal, 0, 0.96, r + 0.14, 1, 1.92, 0.15);
-    arch(g, gold, 0, 0, r + 0.21, 0.48, 1.52, 0.1, 0.09);
-    ball(g, gold, 0.32, 0.89, r + 0.24, 0.058);
-  } else {
-    cyl(g, cream, 0, h, 0, r + 0.35, 0.25);
-    cyl(g, red, 0, h + 1, 0, 0.68, 2);
-    for (let j = 0; j < 10; j++) {
-      let k = group(g);
-      k.rotation.y = (j * tau) / 10;
-      arch(k, ivory, 0, h + 0.04, r * 0.94, 0.31, 1.38, 0.136, 0.24);
-      box(k, glow, 0, h + 1, 0.696, 0.3, 1.39, 0.06);
-    }
-    cyl(g, cream, 0, h + 2.04, 0, r + 0.29, 0.22);
-    cyl(g, teal, 0, h + 3.32, 0, r + 0.39, 2.5, 0.03, 20);
-    for (let j = 0; j < 10; j++)
-      line(
-        g,
-        gold,
-        V((r + 0.39) * sin((j * pi) / 5), h + 2.1, (r + 0.39) * cos((j * pi) / 5)),
-        V(0, h + 4.62, 0),
-        0.023,
-      );
-  }
-  let y = h + (cafe ? 1.68 : 4.85);
-  ball(g, glow, 0, y, 0, 0.24);
-  ring(g, gold, 0, y, 0, 0.48);
+// Six silhouettes. Each doorway is cut from one continuous wall.
+function gate(p, col, x, z, w, h, depth, opening, spring, angle = 0) {
+  const g = group(p, x, 0, z);
+  g.rotation.y = angle;
+  const shape = new T.Shape();
+  shape.moveTo(-w / 2, 0);
+  shape.lineTo(-opening, 0);
+  shape.lineTo(-opening, spring);
+  shape.absarc(0, spring, opening, pi, 0, true);
+  shape.lineTo(opening, 0);
+  shape.lineTo(w / 2, 0);
+  shape.lineTo(w / 2, h);
+  shape.lineTo(-w / 2, h);
+  shape.closePath();
+  mesh(
+    g,
+    new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 36 }),
+    col,
+    0,
+    0,
+    -depth / 2,
+  );
   return g;
 }
-{
-  let g = bases[2];
-  tower(g, -0.4, -0.98, rose, 2.85, 1.35, true);
-  pine(g, -2.46, -0.38, 1.28);
-  pine(g, 1.11, -2.36, 1);
-  for (let k of [-1, 1]) {
-    let x = k * 1.87;
-    lamp(g, k * 2.67, 1);
-    cyl(g, brown, x, 0.41, 1.7, 0.072, 0.82);
-    cyl(g, cream, x, 0.84, 1.7, 0.49, 0.09);
-    cyl(g, ivory, x, 0.98, 1.7, 0.12, 0.19, 0.15);
-    ring(g, ivory, x + 0.14, 1, 1.7, 0.075, 0.024);
-    for (let j of [-1, 1]) cyl(g, coral, x + j * 0.58, 0.255, 1.96, 0.26, 0.51, 0.21);
-  }
+function cypress(p, x, z, h, c = teal) {
+  const g = group(p, x, 0, z);
+  cyl(g, 0x976b66, 0, h * 0.123, 0, h * 0.022, h * 0.246, h * 0.014);
+  let profile = [
+    [0, 0.21],
+    [0.064, 0.218],
+    [0.105, 0.26],
+    [0.12, 0.37],
+    [0.109, 0.52],
+    [0.077, 0.73],
+    [0.038, 0.91],
+    [0.012, 0.982],
+    [0, 1],
+  ];
+  mesh(
+    g,
+    geo(
+      "leaf",
+      () =>
+        new T.LatheGeometry(
+          new T.SplineCurve(profile.map(([a, b]) => new T.Vector2(a, b))).getPoints(40),
+          40,
+        ),
+    ),
+    c,
+    0,
+    0,
+    0,
+    h,
+    h,
+    h,
+  );
 }
-{
-  let g = bases[3];
-  for (let j = 0; j < 12; j++) {
-    let a = j * 0.32 - 1.69;
-    pine(g, Math.sin(a) * 2.86, -Math.cos(a) * 2.94, 0.74 + rand() * 1.34, j % 3 ? teal : green);
-  }
-  blossom(g, -1.86, 0.21, 0.93, lilac);
-  flowers(g, 2.31, 0.38, rose, 26);
-  let p = group(g, 0, 0, -0.94);
-  portal(p, lilac, 0.9, 1.72);
-  ring(p, glow, 0, 1.9, 0, 0.46, 0.076, 0.82 * tau).rotation.z = 0.6;
-  for (let k of [-1, 1]) lamp(g, k * 1.7, 1.66);
+function stair(p, x, z, n, width, step, height, angle, c = ivory) {
+  const g = group(p, x, 0, z);
+  g.rotation.y = angle;
+  for (let i = 0; i < n; i++)
+    box(g, c, 0, (height * (i + 1)) / 2, -step * (i + 0.5), width, height * (i + 1), step + 0.001);
+  return g;
 }
-let astro = group(scene, points[4].x, 2.65, points[4].z - 0.86);
-{
-  let g = bases[4];
-  cyl(g, violet, 0, 0.48, -0.86, 0.84, 0.96, 0.55);
-  cyl(g, gold, 0, 0.99, -0.86, 0.76, 0.12);
-  for (let i = 0; i < 4; i++) {
-    let j = ring(astro, i % 2 ? gold : ivory, 0, 0, 0, 1.47 + i * 0.146, 0.055);
-    j.rotation.set(i * 0.71, i * 0.37, i * 0.31);
-    ball(j, glow, 1.47 + i * 0.146, 0, 0, 0.116);
+let bases = points.map((pt, i) => {
+  const p = group(staticRoot, ...pt.toArray()),
+    base = group(p),
+    r = sizes[i];
+  const col = [0xf4bbac, 0xf4c6bf, 0xadd2d6, 0x9ac7c1, 0xc5bfdf, 0xf1bdac][i];
+  base.rotation.y = [-0.5, 0.52, -0.48, 0.58, -0.55, 0.58][i];
+  if (i === 1 || i === 4) {
+    cyl(base, col, 0, -5.6, 0, r * 0.9, 10.8, r * 0.9, 80);
+    cyl(base, ivory, 0, -0.11, 0, r * 0.9, 0.22, r * 0.9, 80);
+  } else {
+    let side = r * 1.62;
+    box(base, col, 0, -5.6, 0, side, 10.8, side);
+    box(base, ivory, 0, -0.11, 0, side, 0.22, side);
   }
-  ball(astro, glow, 0, 0, 0, 0.66);
-  for (let k of [-1, 1]) {
-    pine(g, k * 2.28, 0.16, 1.07);
-    flowers(g, k * 2.34, 0.44, lilac);
-    lamp(g, k * 1.77, 1.75);
-  }
-}
-tower(bases[5], 1.04, -0.68, coral, 3.65, 1.29);
-pine(bases[5], -1.92, -1, 1.03);
-pine(bases[5], -2.19, -0.29, 0.69);
-flowers(bases[5], -1.66, 0.08, rose);
-lamp(bases[5], 1.93, 1.21);
-
-// Distant floating sanctuaries and clouds
-let mist = new T.MeshBasicMaterial({
-  color: 0xfff8eb,
-  opacity: 0.28,
-  transparent: true,
-  depthWrite: false,
+  return p;
 });
-for (let i = 0; i < 26; i++) {
-  let a = i * 2.4 + 0.2,
-    d = 27 + rand() * 34,
-    g = group(staticRoot, sin(a) * d, -5 + rand() * 11, cos(a) * d),
-    r = 0.63 + rand() * 1.12;
-  if (g.position.x < -14 && g.position.z < -9) g.position.y -= 8;
-  cyl(g, i % 2 ? lilac : blue, 0, -1.5, 0, 0.03, 3, r, 5);
-  cyl(g, cream, 0, 0.04, 0, r + 0.12, 0.14, r + 0.12, 6);
-  if (i % 3 == 0) arch(g, lilac, 0, 0.1, 0, 0.46, 1.4, 0.27, 0.37);
-  else if (i % 3 == 1) {
-    cyl(g, rose, 0, 1, 0, 0.65, 2);
-    cyl(g, violet, 0, 2.66, 0, 0.81, 1.43, 0.015, 6);
-  } else pine(g, 0, 0, 1.18);
-  for (let j = 0; j < 5; j++) gem(g, rose, rand() * 4 - 2, -3 - rand() * 3, rand() * 3, 0.17, 0.29, 0.17);
+for (let i = 0; i < 5; i++) {
+  let p = points[i],
+    q = points[i + 1],
+    u = q.clone().sub(p).normalize(),
+    length = p.distanceTo(q) - 4.2;
+  let start = p.clone().addScaledVector(u, 2.1),
+    g = group(staticRoot, ...start.toArray());
+  g.rotation.y = Math.atan2(u.x, u.z);
+  box(g, ivory, 0, -0.142, length / 2, 1.68, 0.27, length);
+  box(g, [rose, blue, mint, lilac, rose][i], 0, -0.52, length / 2, 1.68, 0.49, length);
+  // Deep stone spans, no separate pickets or finials.
+  let g2 = group(g, 0, -4.3, length / 2);
+  g2.rotation.y = pi / 2;
+  gate(
+    g2,
+    [rose, blue, mint, lilac, rose][i],
+    0,
+    0,
+    length,
+    3.55,
+    1.62,
+    (length - 2.55) * 0.48,
+    3.14 - (length - 2.55) * 0.48,
+  );
 }
-for (let j = 0; j < 53; j++) {
-  let a = j * 2.39,
-    d = 33 + rand() * 61,
-    g = group(staticRoot, sin(a) * d, rand() * 17 - 9, cos(a) * d);
-  for (let k = -3; k <= 3; k++)
-    ball(g, mist, k * 1.35, rand() * 0.36, rand() * 0.68, 1.5 + rand() * 1.6, 0.42 + rand() * 0.74, 1.36);
+const glowOrb = (g, x, y, z, r) => ball(g, white, x, y, z, r);
+// Departure: a single peach portal, with a floating seed of light.
+{
+  const p = bases[0],
+    wall = gate(p, coral, 0, -1.1, 3.02, 4.06, 0.72, 0.94, 1.98, -0.49);
+  glowOrb(wall, 0, 1.9, 0, 0.31);
+  cypress(p, 1.9, 0.38, 2.08);
+  flatRing(p, 0xeab999, 0, 0.012, 0.52, 0.85, 0.02);
 }
+// A quiet garden. The petals unfurl around a single gold centre.
+let buds = [];
+{
+  const p = bases[1];
+  cypress(p, -1.96, -0.47, 3.88);
+  cypress(p, -0.83, -1.88, 2.52, green);
+  cypress(p, 1.91, -1.13, 1.86, green);
+  for (let i = 0; i < 9; i++) {
+    let a = (i - 4) * 0.308,
+      x = 2.81 * sin(a),
+      z = 2.81 * cos(a);
+    let sprout = group(scene, points[1].x + x, 0, points[1].z + z);
+    cyl(sprout, teal, 0, 0.26, 0, 0.018, 0.52);
+    let leaf = ball(sprout, green, 0.065, 0.24, 0, 0.045, 0.129, 0.031);
+    leaf.rotation.z = -0.64;
+    let head = group(sprout, 0, 0.54, 0);
+    buds.push(head);
+    head.rotation.x = -0.56;
+    head.rotation.y = a * 0.68;
+    for (let j = 0; j < 5; j++) {
+      let b = (j * tau) / 5;
+      let petal = ball(
+        head,
+        i % 3 === 1 ? ivory : 0xf69e91,
+        0.105 * sin(b),
+        0.105 * cos(b),
+        0,
+        0.078,
+        0.132,
+        0.039,
+      );
+      petal.rotation.z = -b;
+    }
+    ball(head, gold, 0, 0, 0.043, 0.065);
+  }
+}
+// Cafe: one shallow dome, a shaded porch, one table and two cups.
+{
+  const p = bases[2],
+    house = group(p, -0.57, 0, -1.24);
+  house.rotation.y = 0.44;
+  gate(house, 0xf3bdae, 0, 0.43, 2.98, 2.69, 1.66, 0.65, 1.26);
+  box(house, 0x789698, 0, 1.21, -0.44, 2.96, 2.42, 0.08);
+  mesh(house, new T.SphereGeometry(1, 48, 24, 0, tau, 0, pi / 2), green, 0, 2.68, 0.39, 1.46, 1.34, 1.46);
+  cyl(house, gold, 0, 4.18, 0.39, 0.035, 0.38);
+  ball(house, gold, 0, 4.39, 0.39, 0.102);
+  cypress(p, -2.25, -0.16, 2.27, teal);
+  let table = group(p, 1.73, 0, 1.25);
+  cyl(table, teal, 0, 0.39, 0, 0.13, 0.78);
+  cyl(table, ivory, 0, 0.79, 0, 0.56, 0.1);
+  for (let k of [-1, 1]) {
+    cyl(table, rose, 0.24 * k, 0.93, 0, 0.091, 0.18, 0.12);
+    cyl(table, brown, 0.24 * k, 1.023, 0, 0.096, 0.005);
+  }
+}
+// Forest: a flight of stairs and a narrow door framing a crescent.
+{
+  const p = bases[3],
+    g = group(p, 0, 0, -0.14);
+  g.rotation.y = -0.26;
+  stair(g, 0, 0.1, 6, 1.62, 0.27, 0.165, 0);
+  const moon = group(g, 0, 0.99, -1.98);
+  gate(moon, 0x92c7be, 0, 0, 2.86, 3.94, 0.94, 0.85, 1.96);
+  box(g, 0x92c7be, 0, 0.5, -1.99, 2.86, 1, 0.94);
+  ring(moon, white, 0, 1.8, 0, 0.39, 0.058, pi * 1.43).rotation.z = 0.7;
+  for (let [x, z, h, c] of [
+    [-2.12, -0.34, 3.18, teal],
+    [-1.42, 0.05, 1.84, green],
+    [1.68, -1.82, 3.68, teal],
+    [2.24, -0.38, 2.17, green],
+  ])
+    cypress(p, x, z, h, c);
+}
+// Observatory: one slow orbit and an off-centre moon.
+let astro = group(scene, points[4].x, 2.45, points[4].z - 0.98);
+{
+  let p = bases[4];
+  cyl(p, lilac, 0, 0.39, -0.98, 0.91, 0.78);
+  ring(astro, gold, 0, 0, 0, 1.64, 0.065);
+  glowOrb(astro, 0, 0, 0, 0.67);
+  ball(astro, coral, 1.64, 0, 0, 0.204);
+  cypress(p, 2.04, 0.08, 1.57, green);
+  flatRing(p, lilac, 0, 0.02, -0.15, 2.36, 0.031);
+}
+// Lighthouse: a faceted shaft, an open lantern and a jade roof.
+{
+  const p = bases[5],
+    g = group(p, 0.94, 0, -0.59);
+  g.rotation.y = 0.58;
+  box(g, 0xf3b4a0, 0, 2.31, 0, 2.45, 4.62, 2.45);
+  for (let k of [0, 1]) {
+    let side = group(g);
+    side.rotation.y = (-k * pi) / 2;
+    box(side, 0x945e71, 0, 2.93, 1.227, 0.21, 1.59, 0.012);
+  }
+  box(g, ivory, 0, 4.73, 0, 2.77, 0.22, 2.77);
+  for (let x of [-1, 1]) for (let z of [-1, 1]) box(g, ivory, x, 5.66, z, 0.18, 1.66, 0.18);
+  glowOrb(g, 0, 5.65, 0, 0.53);
+  cyl(g, teal, 0, 7.37, 0, 2.06, 1.8, 0.001, 4).rotation.y = pi / 4;
+  cyl(g, gold, 0, 8.41, 0, 0.03, 0.46);
+  ball(g, gold, 0, 8.69, 0, 0.11);
+  cypress(p, -1.84, 0.16, 2.31);
+  cypress(p, -1.96, 0.95, 1.39, green);
+}
+
 let starfield = new T.BufferGeometry(),
   dust = [];
-for (let i = 0; i < 680; i++) dust.push(rand() * 62 - 31, rand() * 23 - 9, rand() * 58 - 29);
+for (let i = 0; i < 170; i++) dust.push(rand() * 62 - 31, rand() * 23 - 9, rand() * 58 - 29);
 starfield.setAttribute("position", new T.Float32BufferAttribute(dust, 3));
 let motes = new T.Points(
   starfield,
@@ -489,19 +424,21 @@ const daySky = new T.ShaderMaterial({
   fragmentShader: `varying vec2 v;uniform float night,aspect,tm;
 void main(){
  float t=v.y;
- vec3 col=mix(vec3(1.,.839,.742),vec3(.814,.736,.902),smoothstep(.48,1.13,t));col=mix(vec3(.915,.690,.744),col,smoothstep(-.05,.51,t));
- vec3 dark=mix(vec3(.53,.416,.65),vec3(.082,.121,.31),t);
- vec2 q=(v-vec2(.799,.783))*vec2(aspect,1.);float r=length(q);
- col=mix(col,dark,night);
- col+=mix(vec3(.17,.155,.035),vec3(.205,.241,.315),night)*exp(-r*6.);
- float sun=1.-smoothstep(.061,.063,r);
- col=mix(col,mix(vec3(1.,.997,.88),vec3(.94,.985,1.),night),sun);
- col+=.14*exp(-abs(r-.077)*700.);
- vec2 b=mat2(.8,-.6,.6,.8)*q; b.y*=2.1;
- col+=.18*exp(-abs(length(b)-.217)*460.)+.14*exp(-abs(length(b)-.229)*520.);
- float wave=sin(285.*t+3.*sin(v.x*38.+t*32.+tm*.4)+sin(v.x*129.+tm))*sin(t*770.+sin(v.x*43.));
- col+=vec3(.045,.04,.04)*wave*(1.-smoothstep(.01,.39,t));
- col+=(1.-smoothstep(.008,.096,abs(q.x+wave*.04)))*smoothstep(.4,.9,wave)*.22*(1.-smoothstep(.24,.54,t));
+ vec3 dawn=mix(vec3(.931,.863,.892),vec3(1.,.915,.834),smoothstep(.03,.59,t));
+ dawn=mix(dawn,vec3(.734,.843,.902),smoothstep(.54,1.06,t));
+ vec3 col=mix(dawn,mix(vec3(.405,.419,.632),vec3(.136,.18,.352),smoothstep(.1,1.,t)),night);
+ vec2 q=(v-vec2(.787,.766))*vec2(aspect,1.);
+ float r=length(q);
+ col+=vec3(.10,.08,.035)*exp(-r*5.);
+ col=mix(col,vec3(1.,.993,.92),1.-smoothstep(.047,.049,r));
+ // Broad layers of drifting haze, drawn without billboards.
+ for(int j=0;j<4;j++){
+ float i=float(j),x=mod(i,2.)<.5?v.x:1.-v.x;
+ float h=.712-i*.117+sin(7.*x+i*4.+tm*.035)*.017;
+ float edge=1.-smoothstep(.03,.43,x+.06*cos(i*3.+tm*.023));
+ float mask=smoothstep(h-.088,h,t)*(1.-smoothstep(h,h+.005,t));
+ col+=vec3(.042,.051,.046)*mask*edge;
+ }
  gl_FragColor=vec4(col,1.);
 }`,
 });
@@ -567,12 +504,35 @@ for (let list of batches.values()) {
         ? new T.MeshBasicMaterial()
         : new T.MeshStandardMaterial({ roughness: 0.9 });
 
+  if (!mat.transparent) {
+    mat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, daySky.uniforms);
+      const mistFunction = daySky.fragmentShader
+        .replace("varying vec2 v;", "")
+        .replace("void main()", "vec3 airColor(vec2 v)")
+        .replace("gl_FragColor=vec4(col,1.);", "return col;");
+      shader.vertexShader =
+        "varying vec4 projectedPos;varying float heightY;\n" +
+        shader.vertexShader.replace(
+          "#include <project_vertex>",
+          "#include <project_vertex>\n projectedPos=gl_Position; heightY=(instanceMatrix*vec4(transformed,1.)).y;",
+        );
+      shader.fragmentShader =
+        mistFunction +
+        "varying vec4 projectedPos;varying float heightY;\n" +
+        shader.fragmentShader.replace(
+          "#include <fog_fragment>",
+          "#include <fog_fragment>\n gl_FragColor.rgb=mix(gl_FragColor.rgb,airColor(.5+.5*projectedPos.xy/projectedPos.w),smoothstep(0.1,8.25,-heightY));",
+        );
+    };
+  }
   let set = new T.InstancedMesh(sample.geometry, mat, list.length);
   list.forEach((m, i) => {
     set.setMatrixAt(i, m.matrixWorld);
     bindProp(m, set, i);
     if (!mat.transparent) set.setColorAt(i, m.material.color);
   });
+  set.castShadow = set.receiveShadow = !mat.transparent && !mat.isMeshBasicMaterial;
   scene.add(set);
 }
 scene.remove(staticRoot);
@@ -659,11 +619,8 @@ function bloom(x, y, z, r) {
   scene.add(s);
   glints.push(s);
 }
-bloom(12.6, 8.5, 6.22, 3);
-bloom(12.6, 4.6, 6.22, 4.8);
-bloom(9.65, 2.65, -6.06, 4.1);
-bloom(0, 2.69, 7.65, 2.7);
-bloom(1, 1.91, -11.34, 2.47);
+bloom(12.5, 5.65, 6.31, 3.3);
+bloom(9.65, 2.45, -6.18, 2.5);
 let drops = new T.BufferGeometry(),
   rainVerts = [];
 for (let j = 0; j < 1250; j++) {
@@ -679,7 +636,7 @@ let drizzle = new T.LineSegments(
 );
 scene.add(drizzle);
 
-let orbit = { yaw: 0, pitch: 0.565, zoom: 1, x: 0, z: 0 },
+let orbit = { yaw: 0, pitch: 0.598, zoom: 1, x: 0, z: 0 },
   wide = true,
   stage = 0,
   walk = null,
@@ -705,12 +662,12 @@ function resize() {
   renderer?.setPixelRatio(Math.min(devicePixelRatio, 1.65, Math.sqrt(2500000 / w / h)));
   renderer?.setSize(w, h, false);
   daySky.uniforms.aspect.value = w / h;
-  baseDist = Math.max(57, 70 / cam.aspect) + 5;
+  baseDist = Math.max(59, 73 / cam.aspect) + 5;
 }
 resize();
 addEventListener("resize", resize);
 function home() {
-  orbit = { yaw: 0, pitch: 0.565, zoom: 1, x: 0, z: 0 };
+  orbit = { yaw: 0, pitch: 0.598, zoom: 1, x: 0, z: 0 };
   preview = -1;
   dragYaw = 0;
   followDist = 8.3;
@@ -903,14 +860,14 @@ function frame(ms) {
   buds.forEach((o, i) =>
     o.scale.setScalar(lerp(o.scale.x, answers[i] != null ? 1.24 : 0.52, Math.min(1, dt * 6))),
   );
-  astro.rotation.y = t * 0.31;
-  astro.rotation.z = t * 0.16;
+  astro.rotation.y = 0.48 * sin(t * 0.23);
+  astro.rotation.z = t * 0.21;
   anims.forEach((a) => a(t));
   motes.position.y = sin(t * 0.46) * 0.68;
   motes.rotation.y = t * 0.013;
   drizzle.visible = weather === "rain";
   drizzle.position.y = -((t * 5) % 8);
-  glowMaterial.opacity = 0.58 + 0.26 * lighting + 0.095 * sin(t * 2);
+  glowMaterial.opacity = 0.26 + 0.49 * lighting + 0.05 * sin(t * 2);
   lighting = lerp(
     lighting,
     night || (weather === "rain" ? 0.35 : weather === "mist" ? 0.19 : 0),
@@ -918,9 +875,9 @@ function frame(ms) {
   );
   daySky.uniforms.night.value = lighting;
   daySky.uniforms.tm.value = t;
-  hemi.intensity = 1.72 - 0.88 * lighting;
-  hemi.color.set(0xfff6fe).lerp(new T.Color(0xacbaff), lighting);
-  sunlight.intensity = 2.05 - lighting * 1.31;
+  hemi.intensity = 2.05 - 1.1 * lighting;
+  hemi.color.set(0xfffcff).lerp(new T.Color(0xacbaff), lighting);
+  sunlight.intensity = 1.63 - lighting * 0.86;
   scene.fog.color.set(0xffdcca).lerp(new T.Color(0x76659f), lighting);
   scene.fog.near = Math.max(10, cam.position.distanceTo(focus) + 6);
   scene.fog.far = scene.fog.near + (weather === "mist" ? 14 : 40);

@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>晴屿 · 岛屿之旅</title>
@@ -654,6 +657,70 @@
         * {
           animation: none !important;
           transition: none !important;
+        }
+      }
+
+      :root {
+        --ink: #465667;
+        --sub: #69707d;
+        --berry: #476e75;
+        --glass: #fffcf4ab;
+        --line: #6a82882f;
+      }
+      .main {
+        background: #486e76;
+        box-shadow: 0 4px 15px #68808d24;
+      }
+      #start {
+        border: none;
+        box-shadow: 0 6px 21px #54728338;
+        font-size: 16px;
+        min-height: 52px;
+        min-width: 215px;
+      }
+      #start svg:first-child {
+        stroke: #fbe5c1;
+      }
+      .label {
+        border: none;
+        box-shadow: none;
+        backdrop-filter: none;
+        background: #fffdf1c2;
+        color: #475566;
+        font-size: 12px;
+        letter-spacing: 2px;
+        padding: 7px 11px;
+      }
+      .label:before {
+        display: none;
+      }
+      .tag {
+        color: #47717b;
+      }
+      #panel,
+      dialog {
+        background: #fffdf6f5;
+        box-shadow: 0 10px 50px #685e7430;
+        border-radius: 22px;
+      }
+      .round,
+      .pill,
+      .stack {
+        box-shadow: none;
+        border: 1px solid #ffffff80;
+      }
+      @media (max-width: 650px) {
+        .label {
+          font-size: 11px;
+          letter-spacing: 0;
+          padding: 6px 9px;
+        }
+      }
+      @media (max-height: 595px) {
+        #start {
+          min-height: 42px;
+          min-width: 175px;
+          font-size: 15px;
         }
       }
     </style>
