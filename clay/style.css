@@ -307,3 +307,23 @@ body:has(dialog[open]) footer {
 body:has(#chat) dialog[open]::backdrop {
   background: #30275314;
 }
+#mission:not(:empty) {
+  border-radius: 24px;
+  background: #fff9eced;
+  padding: 6px 16px;
+  margin: 0 auto 9px;
+  width: fit-content;
+  max-width: min(58vw, 440px);
+  white-space: normal;
+}
+@media (pointer: coarse) {
+  nav button,
+  #act,
+  #drop {
+    min-height: 46px;
+  }
+  #hint {
+    max-width: 56vw;
+    white-space: normal;
+  }
+}

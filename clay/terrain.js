@@ -8,31 +8,29 @@ export const names = [
   '造物主岛',
 ]
 export const islands = [
-  [0, 19],
-  [-19, 9],
-  [-17, -11],
-  [0, -21],
-  [18, -11],
-  [19, 11],
+  [0, 27],
+  [-24, 14],
+  [-24, -14],
+  [0, -28],
+  [24, -14],
+  [24, 14],
   [0, 0],
-].map(([x, z], i) => ({ x, z, r: [4.3, 4.9, 4.5, 4.7, 4.4, 4.2, 8.6][i] }))
-export const spans = []
-for (const [i, p] of islands.entries())
-  for (let j = i + 1; j < 7; j++) {
-    const q = islands[j],
-      dx = q.x - p.x,
-      dz = q.z - p.z,
-      len = Math.hypot(dx, dz)
-    spans.push({
-      i,
-      j,
-      p,
-      ux: dx / len,
-      uz: dz / len,
-      len,
-      width: j === 6 ? 1.95 : 1.42,
-    })
-  }
+].map(([x, z], i) => ({
+  x,
+  z,
+  r: i === 6 ? 10 : 8.4,
+  yaw: i === 6 ? 0 : Math.atan2(-x, -z),
+}))
+export const spans = islands.slice(0, 6).map((p, i) => {
+  const len = Math.hypot(p.x, p.z)
+  return { p, i, j: 6, len, ux: -p.x / len, uz: -p.z / len, width: 2.65 }
+})
+export function local(i, x, z) {
+  const p = islands[i],
+    c = Math.cos(p.yaw),
+    s = Math.sin(p.yaw)
+  return [p.x + x * c + z * s, p.z - x * s + z * c]
+}
 export function islandAt(x, z) {
   return islands.findIndex((p) => Math.hypot(x - p.x, z - p.z) <= p.r)
 }

@@ -1,7 +1,9 @@
 import './style.css'
+import { step, solids, contact } from './physics'
+import { magic, action, drop, physics, tap, mission, badges } from './magic'
 import * as T from 'three'
 import { scene, cam, renderer, atmosphere, cycle } from './sky'
-import { names, spans, islands, islandAt, supported } from './terrain'
+import { names, spans, islands, islandAt } from './terrain'
 import { hero, body, feet, arms, shadowFoot, breeze, cabinet } from './land'
 import { animateFish } from './whale'
 import { note, sound, mute, tone } from './sound'
@@ -41,7 +43,7 @@ const p = hero.position,
 let yaw = 0,
   pitch = 0.36,
   radius = 9.35,
-  vy = 0,
+  option,
   ground = true,
   respawn = 0,
   joystick,
@@ -51,7 +53,6 @@ let yaw = 0,
 const clamp = T.MathUtils.clamp
 function reset() {
   p.set(0, 3.5, 2.52)
-  vy = 0
   ground = false
   vel.setScalar(0)
   yaw = 0
@@ -67,7 +68,7 @@ function back() {
 }
 function jump() {
   if (ground && !respawn) {
-    vy = 5.8
+    vel.y = 5.8
     ground = false
     note(3)
   }
@@ -90,6 +91,7 @@ for (const s of sites) {
   s.push(tag)
 }
 function clear() {
+  fingers.clear()
   keys.clear()
   stick.set(0, 0)
   drag = null
@@ -105,27 +107,81 @@ addEventListener('keydown', (e) => {
       e.preventDefault()
       jump()
     }
-    if (e.code === 'KeyE') use(nearest)
+    if (e.code === 'KeyE') interact()
+    if (e.code === 'KeyQ') drop()
     if (e.code === 'KeyR') back()
     if (e.code === 'KeyM') map()
   }
   keys.add(e.code)
 })
 addEventListener('keyup', (e) => keys.delete(e.code))
+let start,
+  overview = 0,
+  boost = 0
+const fingers = new Map()
+function gap() {
+  const [a, b] = fingers.values()
+  return Math.hypot(a.x - b.x, a.y - b.y)
+}
 canvas.onpointerdown = (e) => {
   sound()
   canvas.setPointerCapture(e.pointerId)
-  drag = e
+  fingers.set(e.pointerId, e)
+  if (fingers.size > 1) {
+    drag = start = null
+    return
+  }
+  drag = start = e
 }
 canvas.onpointermove = (e) => {
+  if (!fingers.has(e.pointerId)) return
+  if (fingers.size === 2) {
+    const old = gap()
+    fingers.set(e.pointerId, e)
+    radius = clamp((radius * old) / Math.max(1, gap()), 3.1, 16)
+    return
+  }
+  fingers.set(e.pointerId, e)
   if (drag?.pointerId !== e.pointerId) return
+  if (start && Math.hypot(e.x - start.x, e.y - start.y) > 7) start = null
   yaw -= (e.x - drag.x) * 0.006
   pitch = clamp(pitch + (e.y - drag.y) * 0.005, 0.035, 1.28)
   drag = e
 }
-canvas.onpointercancel = canvas.onpointerup = () => (drag = null)
+canvas.onpointerup = (e) => {
+  fingers.delete(e.pointerId)
+  if (e.pointerId !== drag?.pointerId) return
+  if (start && !respawn) tap(e, tell)
+  drag = start = null
+}
+canvas.onpointercancel = (e) => {
+  fingers.delete(e.pointerId)
+  drag = start = null
+}
 canvas.onwheel = (e) => (radius = clamp(radius + e.deltaY * 0.009, 3.1, 16))
-$('#act').onclick = () => (nearest ? use(nearest) : back())
+function interact() {
+  if (respawn || panel.open) return
+  sound()
+  const current = action(
+    tell,
+    nearest ? Math.hypot(p.x - nearest[1], p.z - nearest[2]) : Infinity,
+  )
+  if (current?.power) {
+    const i = islandAt(p.x, p.z)
+    if (i === 0 && ground) {
+      vel.y = 12
+      ground = false
+    }
+    if (i === 2) boost = 15
+    if (i === 4) $('#light').click()
+    if (i === 5) back()
+    current.run()
+  } else if (current) current.run()
+  else if (nearest) use(nearest)
+  else map()
+}
+$('#act').onclick = interact
+$('#drop').onclick = drop
 $('#jump').onpointerdown = jump
 const pad = $('#stick')
 pad.onpointerdown = (e) => {
@@ -144,7 +200,11 @@ pad.onpointermove = (e) => {
   $('#stick i').style.transform =
     'translate(' + stick.x * 30 + 'px,' + stick.y * 30 + 'px)'
 }
-pad.onpointerup = pad.onpointercancel = clear
+pad.onpointerup = pad.onpointercancel = () => {
+  joystick = null
+  stick.set(0, 0)
+  $('#stick i').style.transform = ''
+}
 $('#audio').onclick = () => ($('#audio').textContent = mute() ? '静音' : '声音')
 $('#light').onclick = () => {
   const i = cycle()
@@ -153,27 +213,17 @@ $('#light').onclick = () => {
 }
 $('#map').onclick = map
 function map() {
-  const X = (x) => 180 + x * 6,
-    Y = (z) => 170 + z * 6
+  const X = (x) => 180 + x * 4.4,
+    Y = (z) => 165 + z * 4.4
   dialog(
     '七岛航图',
-    `<svg viewBox="0 0 360 330" width="100%">${spans.map(({ p, j }) => `<line x1="${X(p.x)}" y1="${Y(p.z)}" x2="${X(islands[j].x)}" y2="${Y(islands[j].z)}" stroke="#c3ae98" stroke-width="2"/>`).join('')}${islands.map(({ x, z, r }, i) => `<circle cx="${X(x)}" cy="${Y(z)}" r="${r * 6}" fill="#addece"/><text x="${X(x)}" y="${Y(z) + 5}" text-anchor="middle">${names[i]}</text>`).join('')}<circle cx="${X(p.x)}" cy="${Y(p.z)}" r="5" fill="#d05e51"/></svg>红点是你 · 每两岛之间都有路 <button id="return">回主岛</button>`,
+    `<svg viewBox="0 0 360 330" width="100%">${spans.map(({ p, j }) => `<line x1="${X(p.x)}" y1="${Y(p.z)}" x2="${X(islands[j].x)}" y2="${Y(islands[j].z)}" stroke="#c3ae98" stroke-width="2"/>`).join('')}${islands.map(({ x, z, r }, i) => `<circle cx="${X(x)}" cy="${Y(z)}" r="${r * 4.4}" fill="${badges() & (1 << i) ? '#ffcd86' : '#addece'}"/><text x="${X(x)}" y="${Y(z) + 5}" text-anchor="middle">${names[i]}</text>`).join('')}<circle cx="${X(p.x)}" cy="${Y(p.z)}" r="5" fill="#d05e51"/></svg>红点是你 · 六桥直通主岛 · 金色为已完成 <button id="return">回主岛</button>`,
   )
   $('#return').onclick = () => {
     panel.close()
     back()
   }
 }
-const obstacles = [
-  [-3.35, -3.6, 2.24],
-  [3.5, -3.5, 1.52],
-  [3.45, 1.12, 1.08],
-  [-3.45, 1.12, 1.35],
-  [0, -1.32, 0.92],
-  [19.94, 10.41, 1.52],
-  [-17.57, -11.85, 1.52],
-  [18, -11.98, 0.99],
-]
 function move(dt) {
   if (respawn) {
     respawn += dt
@@ -188,29 +238,15 @@ function move(dt) {
   ).clampLength(0, 1)
   input
     .applyAxisAngle(new T.Vector3(0, 1, 0), yaw)
-    .multiplyScalar(keys.has('ShiftLeft') ? 8 : 4.75)
+    .multiplyScalar(boost > 0 ? 9 : keys.has('ShiftLeft') ? 8 : 4.75)
+  boost = Math.max(0, boost - dt)
   if (respawn) input.setScalar(0)
+  input.y = vel.y
   vel.lerp(input, 1 - Math.exp(-dt * 13))
-  p.addScaledVector(vel, dt)
-  if (p.y > -0.2)
-    for (const [x, z, r] of obstacles) {
-      const dx = p.x - x,
-        dz = p.z - z,
-        d = Math.hypot(dx, dz)
-      if (d < r && d > 0.001) {
-        p.x = x + (dx * r) / d
-        p.z = z + (dz * r) / d
-      }
-    }
-  const prev = p.y
-  vy -= dt * 16
-  p.y += vy * dt
-  ground = prev >= 0 && p.y <= 0 && supported(p.x, p.z)
-  if (ground) {
-    p.y = vy = 0
-  }
+  ground = step(p, vel, dt, 0.34)
+  physics(dt)
   if (p.y < -3) back()
-  const speed = Math.min(1, vel.length() / 4.75)
+  const speed = Math.min(1, Math.hypot(vel.x, vel.z) / 4.75)
   if (speed > 0.04) {
     const delta = Math.atan2(vel.x, vel.z) - hero.rotation.y
     hero.rotation.y +=
@@ -243,26 +279,23 @@ ground = true
 // Lift the orbit above solid roofs when they cross the sight line.
 let last,
   lift = 0
-const roofs = [
-  [-3.35, -3.6, 2.35, 4.6],
-  [3.5, -3.5, 1.8, 3.25],
-  [19.94, 10.41, 1.84, 8.9],
-  [-17.57, -11.85, 1.56, 4.1],
-]
 function cameraHeight(dt) {
+  const ray = cam.position.clone().sub(target)
   let extra = 0
-  const dx = cam.position.x - target.x,
-    dz = cam.position.z - target.z
-  for (const [x, z, r, y] of roofs) {
-    const s = clamp(
-      ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz),
-      0.12,
+  const point = target.clone()
+  for (const b of solids) {
+    if (b.top <= target.y) continue
+    const f = clamp(
+      ((b.x - target.x) * ray.x + (b.z - target.z) * ray.z) /
+        (ray.x ** 2 + ray.z ** 2),
+      0.06,
       1,
     )
-    if (Math.hypot(p.x + dx * s - x, p.z + dz * s - z) < r)
-      extra = Math.max(extra, (y - target.y) / s - (cam.position.y - target.y))
+    point.copy(target).addScaledVector(ray, f)
+    if (contact(point, b, 0.19))
+      extra = Math.max(extra, (b.top + 0.3 - target.y) / f - ray.y)
   }
-  lift = T.MathUtils.damp(lift, Math.min(extra, 13), extra > lift ? 18 : 6, dt)
+  lift = T.MathUtils.damp(lift, Math.min(extra, 24), extra > lift ? 18 : 6, dt)
   cam.position.y += lift
 }
 function frame(ms) {
@@ -270,12 +303,33 @@ function frame(ms) {
   last = ms
   t += dt
   if (!panel.open) for (let d = dt; d > 0; d -= 0.013) move(Math.min(0.013, d))
-  const dist = radius * Math.max(1, Math.min(1.6, 0.92 / cam.aspect)),
-    h = dist * Math.cos(pitch)
+  // Frame tall landmarks on approach and return to follow mode facing home.
+  const distance = Math.hypot(p.x, p.z)
+  const alignment =
+    -(p.x * Math.sin(yaw) + p.z * Math.cos(yaw)) / Math.max(distance, 1)
+  const far =
+    T.MathUtils.smoothstep(distance, 13, 21) *
+    T.MathUtils.smoothstep(alignment, -0.12, 0.64)
+  overview = T.MathUtils.damp(
+    overview,
+    far * (p.x > 12 && p.z > 3 ? 1.56 : 1.07),
+    4,
+    dt,
+  )
+  const zoom = T.MathUtils.smoothstep(radius, 3.1, 9.35)
+  const wide = overview * zoom
+  cam.fov = 50 + wide * 6
+  cam.updateProjectionMatrix()
+  const angle = Math.max(0.035, pitch - 0.117 * wide)
+  const dist =
+      radius *
+      (1 + 0.51 * overview) *
+      Math.max(1, Math.min(1.6, 0.92 / cam.aspect)),
+    h = dist * Math.cos(angle)
   target.copy(p)
-  target.y = Math.max(-2, p.y) + 1.48
+  target.y = Math.max(-2, p.y) + 1.48 + 1.51 * wide
   cam.position
-    .set(Math.sin(yaw) * h, dist * Math.sin(pitch), Math.cos(yaw) * h)
+    .set(Math.sin(yaw) * h, dist * Math.sin(angle), Math.cos(yaw) * h)
     .add(target)
   cameraHeight(dt)
   cam.lookAt(target)
@@ -302,9 +356,18 @@ function frame(ms) {
       min = d
     }
   }
-  $('#act').textContent = nearest ? 'E　' + nearest[0] : '回主岛'
+  magic(t, dt, yaw)
+  option = action(tell, min)
+  $('#act').textContent =
+    (matchMedia('(pointer: coarse)').matches ? '' : 'E　') +
+    (option?.label || nearest?.[0] || '查看航图')
+  $('#drop').hidden = !option?.canDrop
+  $('#mission').textContent = mission(islandAt(p.x, p.z))
   $('#location').textContent =
-    (names[islandAt(p.x, p.z)] || '云桥') + '　/　黏土 × ' + studio.stock()
+    (names[islandAt(p.x, p.z)] || '云桥') +
+    '　/　黏土 × ' +
+    studio.stock() +
+    (boost > 0 ? ' · 疾跑 ' + Math.ceil(boost) + 's' : '')
   if (ms > hintUntil) $('#hint').textContent = ''
   atmosphere(t, dt)
   breeze(t)
@@ -328,5 +391,5 @@ function frame(ms) {
     renderer.render(scene, cam)
   requestAnimationFrame(frame)
 }
-tell('去左边挖黏土，或找大肥鱼聊聊')
+tell('轻点发光的物品，让它跟随你')
 requestAnimationFrame(frame)

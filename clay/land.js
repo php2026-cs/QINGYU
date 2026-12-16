@@ -1,7 +1,8 @@
 // Landmarks and traveller adapted from islands/world.js.
 import * as T from 'three'
 import { scene } from './sky'
-import { islands, spans } from './terrain'
+import { solid } from './physics'
+import { islands, spans, local } from './terrain'
 const points = islands.map((p) => new T.Vector3(p.x, 0, p.z))
 const V = (...a) => new T.Vector3(...a),
   pi = Math.PI,
@@ -221,129 +222,235 @@ function stair(p, x, z, n, width, step, height, angle, c = ivory) {
 }
 const bases = points.map((pt) => group(staticRoot, ...pt.toArray()))
 const glowOrb = (g, x, y, z, r) => ball(g, white, x, y, z, r)
-// Departure: a single peach portal, with a floating seed of light.
-{
-  const p = bases[0],
-    wall = gate(p, coral, 0, -1.1, 3.02, 4.06, 0.72, 0.94, 1.98, -0.49)
-  glowOrb(wall, 0, 1.9, 0, 0.31)
-  cypress(p, 1.9, 0.38, 2.08)
-  flatRing(p, 0xeab999, 0, 0.012, 0.52, 0.85, 0.02)
-}
-// A quiet garden. The petals unfurl around a single gold centre.
-let buds = []
-{
-  const p = bases[1]
-  cypress(p, -1.96, -0.47, 3.88)
-  cypress(p, -0.83, -1.88, 2.52, green)
-  cypress(p, 1.91, -1.13, 1.86, green)
-  for (let i = 0; i < 9; i++) {
-    let a = (i - 4) * 0.308,
-      x = 2.81 * sin(a),
-      z = 2.81 * cos(a)
-    let sprout = group(scene, points[1].x + x, 0, points[1].z + z)
-    cyl(sprout, teal, 0, 0.26, 0, 0.018, 0.52)
-    let leaf = ball(sprout, green, 0.065, 0.24, 0, 0.045, 0.129, 0.031)
-    leaf.rotation.z = -0.64
-    let head = group(sprout, 0, 0.54, 0)
-    buds.push(head)
-    head.rotation.x = -0.56
-    head.rotation.y = a * 0.68
-    for (let j = 0; j < 5; j++) {
-      let b = (j * tau) / 5
-      let petal = ball(
-        head,
-        i % 3 === 1 ? ivory : 0xf69e91,
-        0.105 * sin(b),
-        0.105 * cos(b),
-        0,
-        0.078,
-        0.132,
-        0.039,
-      )
-      petal.rotation.z = -b
+// Local +Z faces the bridge. All districts share the same arrival axis.
+export const accents = [coral, green, 0xe0996c, 0x69b6b4, lilac, red, blue]
+export const stages = []
+const glass = new T.MeshBasicMaterial({
+  color: 0xfff0a6,
+  opacity: 0.14,
+  transparent: true,
+  depthWrite: false,
+})
+for (let i = 0; i < 6; i++) {
+  const { x, z, yaw } = islands[i],
+    p = bases[i],
+    c = accents[i]
+  p.rotation.y = yaw
+  const fx = group(scene, x, 0, z)
+  fx.rotation.y = yaw
+  const block = (a, b, r, h, d) => solid(...local(i, a, b), r, h, d, yaw)
+  const moving = group(fx, 0, 0, -4)
+  const stage = { moving, parts: [], charge: 0, spin: 0 }
+  stages.push(stage)
+  const pillar = (a, b, h) => {
+    block(a, b, 0.54, h)
+    cyl(p, ivory, a, h / 2, b, 0.39, h, 0.32, 12)
+    for (const y of [0.19, h - 0.18]) {
+      cyl(p, c, a, y, b, 0.58, 0.36, 0.58, 12)
+      cyl(p, gold, a, y + 0.19, b, 0.53, 0.065)
     }
-    ball(head, gold, 0, 0, 0.043, 0.065)
+  }
+  const arch = (a, b, w, h, opening, spring, color) => {
+    gate(p, color, a, b, w, h, 0.8, opening, spring)
+    for (const s of [-1, 1])
+      block(a + (s * (w / 2 + opening)) / 2, b, (w / 2 - opening) / 2, h, 0.4)
+    box(p, ivory, a, h, b, w + 0.28, 0.22, 1.12)
+    box(p, gold, a, h + 0.18, b, w + 0.15, 0.11, 0.95)
+    ring(p, gold, a, spring, b + 0.42, opening + 0.12, 0.07, pi)
+  }
+  flatRing(p, c, 0, 0.02, 0, 1.55, 0.07)
+  flatRing(p, gold, 0, 0.02, 0, 1.38, 0.025)
+  for (let j = 0; j < 8; j++) {
+    const a = (j * pi) / 4
+    gem(p, gold, 1.46 * sin(a), 0.05, 1.46 * cos(a), 0.11, 0.06, 0.11)
+  }
+  for (let j = 0; j < 3; j++)
+    stage.parts.push(
+      gem(fx, glow, (j - 1) * 0.54, 0.32, -0.7, 0.135, 0.24, 0.135),
+    )
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 4; k++) {
+      const a = s * (6.65 - 0.29 * k),
+        b = 1.4 - k * 1.8,
+        h = 2.3 + ((i + k) % 3) * 1.23
+      cypress(p, a, b, h, k % 2 ? green : teal)
+      block(a, b, 0.35, h)
+      shadow(p, a, b, 0.58)
+    }
+    for (let k = 0; k < 5; k++) {
+      const a = s * (2.1 + k * 0.78),
+        b = 6.6 - k * 0.52
+      ball(p, k % 2 ? green : teal, a, 0.25, b, 0.54, 0.36, 0.55)
+      ball(p, k % 2 ? c : ivory, a, 0.6, b, 0.19)
+      block(a, b, 0.45, 0.52)
+    }
+  }
+  if (i === 0) {
+    arch(0, -4, 5.6, 8.2, 1.92, 4.5, c)
+    for (const s of [-1, 1]) {
+      arch(s * 4.25, -3.94, 2.9, 5, 1, 2.7, rose)
+      pillar(s * 2.5, -3.41, 8.5)
+      gem(p, gold, s * 2.5, 9.3, -3.41, 0.36, 0.95, 0.36)
+    }
+    ring(p, gold, 0, 9, -4, 1.2, 0.12)
+    ball(p, glow, 0, 9, -4, 0.7)
+    cyl(moving, teal, 0, 0, 0, 0.62, 0.54, 1.36, 8).scale.z *= 0.5
+    cyl(moving, gold, 0, 1.32, 0, 0.055, 2.64)
+    for (const s of [-1, 1])
+      cyl(
+        moving,
+        s === 1 ? ivory : rose,
+        s * 0.49,
+        1.31,
+        0,
+        0.76,
+        1.8,
+        0.03,
+        3,
+      ).scale.z *= 0.12
+  } else if (i === 1) {
+    for (let j = 0; j < 4; j++) {
+      const b = -4.5 + j * 2
+      for (const s of [-1, 1]) pillar(s * 4.9, b, 4)
+      ring(p, j % 2 ? gold : teal, 0, 4, b, 4.9, 0.14, pi)
+    }
+    line(p, gold, V(0, 8.9, -5), V(0, 8.9, 2), 0.12)
+    for (let j = -2; j <= 2; j++) {
+      const a = j * 1.72,
+        b = -4 + Math.abs(j) * 0.45
+      block(a, b, 0.85, 0.84)
+      cyl(p, rose, a, 0.4, b, 0.58, 0.8, 0.89)
+      cyl(p, coral, a, 0.81, b, 0.94, 0.16)
+      const stem = group(moving, a, 0.84, b + 4)
+      stage.parts.push(stem)
+      cyl(stem, teal, 0, 1.6, 0, 0.075, 3.2)
+      for (let k = 0; k < 8; k++) {
+        const angle = (k * pi) / 4
+        ball(
+          stem,
+          j % 2 ? rose : ivory,
+          0.65 * sin(angle),
+          3.2 + 0.65 * cos(angle),
+          0,
+          0.36,
+          0.7,
+          0.26,
+        ).rotation.z = -angle
+      }
+      ball(stem, gold, 0, 3.2, 0.19, 0.49)
+    }
+  } else if (i === 2) {
+    cyl(p, cream, 0, 3, -4, 3.3, 6)
+    block(0, -4, 3.3, 6)
+    ball(p, teal, 0, 6, -4, 3.55, 2.5, 3.55)
+    for (const y of [4, 5.97]) cyl(p, gold, 0, y, -4, 3.6, 0.2)
+    for (let j = -6; j <= 6; j++) {
+      const a = j * 0.23,
+        g = group(p, 0, 0, -4)
+      g.rotation.y = a
+      box(g, j % 2 ? ivory : coral, 0, 3.6, 3.62, 0.95, 0.19, 1.28).rotation.x =
+        0.43
+      ball(g, j % 2 ? ivory : coral, 0, 3.31, 4.12, 0.49, 0.28, 0.15)
+      if (j % 3 === 0) {
+        box(g, plum, 0, 1.27, 3.24, 1.08, 2.54, 0.16)
+        ball(g, glow, 0, 2.46, 3.26, 0.54, 0.54, 0.1)
+      }
+    }
+    for (const s of [-1, 1]) {
+      pillar(4.6 * s, -2, 4.35)
+      cyl(p, c, 4.6 * s, 5.45, -2, 0.94, 2.3, 0.02)
+      cyl(p, brown, 4.8 * s, 1, 1, 0.9, 0.14)
+      cyl(p, gold, 4.8 * s, 0.5, 1, 0.11, 1)
+      block(4.8 * s, 1, 0.9, 1.07)
+    }
+    cyl(p, ivory, 0, 8.93, -4, 0.66, 1.1, 1.13)
+    ring(p, ivory, 1.04, 9, -4, 0.45, 0.13)
+    for (let j = 0; j < 6; j++)
+      stage.parts.push(ball(moving, glass, 0, 10, 0, 0.58))
+  } else if (i === 3) {
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 4; j++) {
+        const h = 10.4 - j * 1.45,
+          a = s * (2.9 + j * 0.84),
+          b = -5 + j * 1.68
+        pillar(a, b, h)
+        cyl(p, teal, a, h + 1, b, 0.76, 2, 0.01, 8)
+        ball(p, glow, a, h + 2, b, 0.16)
+      }
+    }
+    arch(0, -5, 5.65, 9.3, 2.26, 5.1, mint)
+    ring(moving, gold, 0, 0, 0, 1.86, 0.12)
+    ring(moving, glow, 0, 0.38, 0, 1.12, 0.38, pi * 1.45).rotation.z = 2.4
+    for (let j = 0; j < 7; j++)
+      gem(
+        moving,
+        glow,
+        (j - 3) * 0.5,
+        2.64 - Math.abs(j - 3) * 0.16,
+        0,
+        0.11,
+        0.35,
+        0.11,
+      )
+  } else if (i === 4) {
+    for (let j = -4; j <= 4; j++) {
+      const a = j * 0.35,
+        h = 8 - Math.abs(j)
+      pillar(5.5 * sin(a), -1 - 5.5 * cos(a), h)
+      gem(p, glow, 5.5 * sin(a), h + 0.65, -1 - 5.5 * cos(a), 0.4, 0.81, 0.4)
+    }
+    cyl(p, violet, 0, 0.95, -4, 2.24, 1.9, 1.44)
+    block(0, -4, 2.24, 1.9)
+    moving.position.y = 6.65
+    ball(moving, glow, 0, 0, 0, 1.15)
+    for (let j = 0; j < 3; j++) {
+      const orbit = group(moving)
+      ring(orbit, j === 1 ? ivory : gold, 0, 0, 0, 2.28 + j, 0.09)
+      ball(orbit, [blue, coral, violet][j], 2.28 + j, 0, 0, 0.44 + 0.09 * j)
+      stage.parts.push(orbit)
+    }
+  } else {
+    block(0, -4, 2.43, 15)
+    for (let j = 0; j < 6; j++)
+      cyl(
+        p,
+        j % 2 ? ivory : red,
+        0,
+        j * 1.75 + 0.875,
+        -4,
+        2.45 - j * 0.19,
+        1.75,
+        2.26 - j * 0.19,
+        16,
+      )
+    for (let j = 0; j < 4; j++) {
+      ball(p, plum, 0, 1.65 + j * 2.31, -1.78 - j * 0.25, 0.45, 0.65, 0.25)
+      ball(p, glow, 0, 1.65 + j * 2.31, -1.63 - j * 0.25, 0.33, 0.52, 0.19)
+    }
+    for (const y of [10.5, 12.9]) cyl(p, teal, 0, y, -4, 2.14, 0.32)
+    for (let j = 0; j < 8; j++)
+      cyl(
+        p,
+        brown,
+        1.6 * sin((j * pi) / 4),
+        11.7,
+        -4 + 1.6 * cos((j * pi) / 4),
+        0.085,
+        2.4,
+      )
+    cyl(p, coral, 0, 14.15, -4, 2.22, 2.52, 0.02)
+    ball(p, gold, 0, 15.54, -4, 0.32)
+    ball(moving, glow, 0, 11.7, 0, 1)
+    const beam = cyl(moving, glass, 0, 11.7, 8, 0.42, 16, 2.1)
+    beam.rotation.x = pi / 2
+    stage.parts.push(beam)
   }
 }
-// Cafe: one shallow dome, a shaded porch, one table and two cups.
-{
-  const p = bases[2],
-    house = group(p, -0.57, 0, -1.24)
-  house.rotation.y = 0.44
-  gate(house, 0xf3bdae, 0, 0.43, 2.98, 2.69, 1.66, 0.65, 1.26)
-  box(house, 0x789698, 0, 1.21, -0.44, 2.96, 2.42, 0.08)
-  mesh(
-    house,
-    new T.SphereGeometry(1, 48, 24, 0, tau, 0, pi / 2),
-    green,
-    0,
-    2.68,
-    0.39,
-    1.46,
-    1.34,
-    1.46,
-  )
-  cyl(house, gold, 0, 4.18, 0.39, 0.035, 0.38)
-  ball(house, gold, 0, 4.39, 0.39, 0.102)
-  cypress(p, -2.25, -0.16, 2.27, teal)
-  let table = group(p, 1.73, 0, 1.25)
-  cyl(table, teal, 0, 0.39, 0, 0.13, 0.78)
-  cyl(table, ivory, 0, 0.79, 0, 0.56, 0.1)
-  for (let k of [-1, 1]) {
-    cyl(table, rose, 0.24 * k, 0.93, 0, 0.091, 0.18, 0.12)
-    cyl(table, brown, 0.24 * k, 1.023, 0, 0.096, 0.005)
-  }
-}
-// Forest: a flight of stairs and a narrow door framing a crescent.
-{
-  const p = bases[3],
-    g = group(p, 0, 0, -0.14)
-  g.rotation.y = -0.26
-  stair(g, 0, 0.1, 6, 1.62, 0.27, 0.165, 0)
-  const moon = group(g, 0, 0.99, -1.98)
-  gate(moon, 0x92c7be, 0, 0, 2.86, 3.94, 0.94, 0.85, 1.96)
-  box(g, 0x92c7be, 0, 0.5, -1.99, 2.86, 1, 0.94)
-  ring(moon, white, 0, 1.8, 0, 0.39, 0.058, pi * 1.43).rotation.z = 0.7
-  for (let [x, z, h, c] of [
-    [-2.12, -0.34, 3.18, teal],
-    [-1.42, 0.05, 1.84, green],
-    [1.68, -1.82, 3.68, teal],
-    [2.24, -0.38, 2.17, green],
-  ])
-    cypress(p, x, z, h, c)
-}
-// Observatory: one slow orbit and an off-centre moon.
-let astro = group(scene, points[4].x, 2.45, points[4].z - 0.98)
-{
-  let p = bases[4]
-  cyl(p, lilac, 0, 0.39, -0.98, 0.91, 0.78)
-  ring(astro, gold, 0, 0, 0, 1.64, 0.065)
-  glowOrb(astro, 0, 0, 0, 0.67)
-  ball(astro, coral, 1.64, 0, 0, 0.204)
-  cypress(p, 2.04, 0.08, 1.57, green)
-  flatRing(p, lilac, 0, 0.02, -0.15, 2.36, 0.031)
-}
-// Lighthouse: a faceted shaft, an open lantern and a jade roof.
-{
-  const p = bases[5],
-    g = group(p, 0.94, 0, -0.59)
-  g.rotation.y = 0.58
-  box(g, 0xf3b4a0, 0, 2.31, 0, 2.45, 4.62, 2.45)
-  for (let k of [0, 1]) {
-    let side = group(g)
-    side.rotation.y = (-k * pi) / 2
-    box(side, 0x945e71, 0, 2.93, 1.227, 0.21, 1.59, 0.012)
-  }
-  box(g, ivory, 0, 4.73, 0, 2.77, 0.22, 2.77)
-  for (let x of [-1, 1])
-    for (let z of [-1, 1]) box(g, ivory, x, 5.66, z, 0.18, 1.66, 0.18)
-  glowOrb(g, 0, 5.65, 0, 0.53)
-  cyl(g, teal, 0, 7.37, 0, 2.06, 1.8, 0.001, 4).rotation.y = pi / 4
-  cyl(g, gold, 0, 8.41, 0, 0.03, 0.46)
-  ball(g, gold, 0, 8.69, 0, 0.11)
-  cypress(p, -1.84, 0.16, 2.31)
-  cypress(p, -1.96, 0.95, 1.39)
-}
+solid(-3.35, -3.6, 2.08, 4.6)
+solid(3.5, -3.5, 1.84, 3.16, 0.55, -0.48)
+solid(3.45, 1.12, 0.9, 1.3)
+solid(-3.45, 1.12, 1.23, 0.5)
+solid(0, -1.32, 0.58, 2)
 const hero = group(scene),
   body = group(hero),
   feet = [],
@@ -407,6 +514,13 @@ for (const [k, { p, ux, uz, len, width, i, j }] of spans.entries()) {
     to = len - islands[j].r + 0.32,
     d = to - from,
     z = (from + to) / 2
+  for (const s of [-1, 1]) {
+    for (const b of [from + 0.22, to - 0.22]) {
+      cyl(g, accents[i], 1.5 * s, 0.54, b, 0.18, 1.12)
+      ball(g, glow, 1.5 * s, 1.24, b, 0.21)
+      solid(...local(i, 1.5 * s, b), 0.18, 1.45)
+    }
+  }
   box(g, cream, 0, -0.16 - k * 0.001, z, width, 0.29, d)
   box(g, [mint, lilac, rose][k % 3], 0, -0.44, z, width - 0.09, 0.3, d)
   for (const sign of [-1, 1])
@@ -453,9 +567,10 @@ for (const [x, z, h] of [
   [6, -3, 2.4],
   [2, -6, 3.2],
   [-1.2, -6.4, 3.9],
-  [-6, 3.5, 2.6],
-  [6, 3.8, 2.7],
+  [-4, 6, 2.6],
+  [4, 6, 2.7],
 ]) {
+  solid(x, z, 0.52, h)
   cypress(home, x, z, h)
   shadow(home, x, z, 0.6)
   for (let n = 0; n < 6; n++)
@@ -523,7 +638,7 @@ for (let i = 0; i < 4; i++)
 for (const s of [-1, 0, 1]) ball(cabinet, glow, s, 3.11, 0, 0.098)
 for (let i = 0; i < 65; i++) {
   const a = i * 2.4,
-    r = 32 + (i % 15)
+    r = 44 + (i % 15)
   ball(
     staticRoot,
     ivory,
@@ -574,6 +689,44 @@ for (const list of buckets.values()) {
 export function breeze(t) {
   stars.rotation.y = t * 0.019
   stars.position.y = sin(t * 0.6) * 0.46
-  astro.rotation.y = t * 0.32
-  buds.forEach((o, i) => (o.rotation.z = 0.13 * sin(i + t)))
+  stages.forEach(({ moving: m, parts, charge: q, spin }, i) => {
+    parts.slice(0, 3).forEach((o, k) => {
+      o.visible = k < q
+      o.rotation.y = t
+    })
+    const extra = parts.slice(3)
+    if (i === 0) {
+      m.position.z = -3 + q * 0.59
+      m.position.y = 1.6 + q * 1.33 + 0.2 * sin(t)
+      m.position.x = sin(t * 0.62) * q * 0.41
+      m.rotation.z = 0.13 * sin(t)
+    }
+    if (i === 1)
+      extra.forEach((o, k) =>
+        o.scale.setScalar(0.27 + 0.24 * q + 0.03 * sin(t + k)),
+      )
+    if (i === 2)
+      extra.forEach((o, k) => {
+        o.visible = q > 0
+        o.position.set(0.6 * sin(t + k), 9.4 + ((t + k) % 6), 0.4 * cos(k))
+        o.scale.setScalar((1 - ((t + k) % 6) / 6) * q * 0.35)
+      })
+    if (i === 3) {
+      m.position.y = 4 + 0.21 * sin(t)
+      m.rotation.z = spin
+    }
+    if (i === 4)
+      extra.forEach((o, k) => {
+        o.rotation.set(
+          k < q ? 0.28 : sin(0.38 * t + k) * 1.2,
+          k < q ? 0.24 : cos(0.3 * t + k),
+          t * 0.4 + k,
+        )
+      })
+    if (i === 5) {
+      m.rotation.y = t * 0.45
+      extra[0].visible = q > 0
+      extra[0].scale.x = extra[0].scale.z = q * 0.28
+    }
+  })
 }

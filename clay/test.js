@@ -4,8 +4,10 @@ import { form, brush, geometry, valid, lump } from './clay.js'
 import { demo } from './designs.js'
 import { spans, supported } from './terrain.js'
 import { Vector3 } from 'three'
-test('21 walkable spans and open void', () => {
-  assert.equal(new Set(spans.map((s) => s.i + '-' + s.j)).size, 21)
+test('6 radial spans and open void', () => {
+  assert.equal(new Set(spans.map((s) => s.i + '-' + s.j)).size, 6)
+  assert(spans.every((s) => s.j === 6))
+  assert.equal(supported(-24, 0), false)
   for (const { p, ux, uz, len } of spans)
     for (let d = 0; d <= len; d += 0.08)
       assert(supported(p.x + ux * d, p.z + uz * d))
@@ -122,4 +124,19 @@ test('interpolated stroke colours survive baking and leave geometry intact', () 
     }
   assert.ok(black > 0)
   assert.equal(behind, 0)
+})
+import { solid, step } from './physics.js'
+test('wall sliding, jump landing and bouncing off a rotated box', () => {
+  solid(0, 0, 2, 0.7, 0.5, Math.PI / 2)
+  const p = new Vector3(1, 0, 0),
+    v = new Vector3(-5, 0, 1)
+  for (let i = 0; i < 10; i++) step(p, v, 0.01, 0.3, 0.4)
+  assert(p.x >= 0.8 - 1e-6 && p.z > 0 && v.x > 0)
+  p.set(0, 1, 0)
+  v.set(0, -3, 0)
+  for (let i = 0; i < 20; i++) step(p, v, 0.01, 0.3)
+  assert.equal(p.y, 0.7)
+  p.set(12, 0, 4)
+  step(p, v, 0.01, 0.3)
+  assert(p.y < 0)
 })
