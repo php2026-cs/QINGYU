@@ -1,0 +1,23 @@
+.promenade{display:none}
+#focus-view .promenade{display:block;position:absolute;inset:0;pointer-events:none;color:#fff8e9;--at:13.3%;font:500 14px/1.4 "Microsoft Yahei",sans-serif}
+.promenade .scenic,.promenade .pace{pointer-events:auto;display:flex;align-items:center;position:absolute;gap:3px;left:50%;transform:translateX(-50%);background:rgba(28,58,65,.73);backdrop-filter:blur(14px);border-radius:30px;padding:5px;border:1px solid #fff5;box-shadow:0 4px 16px #0f202824}
+.promenade .scenic{top:max(env(safe-area-inset-top),var(--top))}
+.promenade .pace{bottom:max(env(safe-area-inset-bottom),4vh)}
+.promenade button{display:flex;align-items:center;gap:5px;justify-content:center;background:transparent;color:inherit;font:inherit;white-space:nowrap;border:0;padding:10px 16px;border-radius:25px;touch-action:none;user-select:none;-webkit-touch-callout:none}
+.promenade button:disabled{opacity:.53;cursor:progress}
+.promenade button:hover,.promenade button:focus-visible{background:#fff2}
+.promenade button[aria-pressed=true],.promenade button.pressed{color:#30525a;background:#fff8eb}
+.promenade button[data-reset]{display:grid;gap:4px;padding:3px 14px}
+.promenade output{color:inherit;font:500 13px system-ui;font-variant-numeric:tabular-nums}
+.promenade i{width:76px;height:3px;border-radius:6px;background:linear-gradient(to right,#ffce88 var(--at),#fff5 var(--at))}
+.promenade svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:650px){
+ .promenade .scenic{top:calc(55px + max(env(safe-area-inset-top),var(--top)));padding:4px}
+ .promenade button[data-place]{padding:9px clamp(5px,2vw,12px);font-size:13px}
+ .promenade .pace{bottom:max(22px,env(safe-area-inset-bottom))}
+}
+@media(max-aspect-ratio:1/1){
+ #home .hero #hero-title{top:21.5%;width:min(74vw,37svh);left:50%;transform:translate(-50%,-50%)}
+}
+@media(max-height:490px){.promenade button{padding:7px 11px}.promenade .scenic{top:12px}.promenade .pace{bottom:12px}}
+@media(min-width:900px){.promenade .scenic{left:var(--edge);transform:none}} #focus-view #world:focus-visible{outline:none} .promenade button:focus-visible{outline:2px solid #fff;outline-offset:-2px}

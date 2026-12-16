@@ -6,6 +6,14 @@
 
 [紫金黄昏](docs/dusk.jpg) · [蓝夜与窗灯](docs/night.jpg)
 
+## 晴屿 · 海湾漫游
+
+[打开海湾漫游](https://php2026-cs.github.io/QINGYU/bay/)
+
+首页右下角切换白天、黄昏、夜晚。点击「沉浸看海」后拖动环视，按 W / S 或上下方向键沿栈桥移动，按 0 复位，按 Esc 退出。手机可长按前进或后退，双指缩放。
+
+这是 GitHub Pages 静态预览。心情日历和时段偏好保存在当前浏览器中。问卷选择仅在页面内临时保留，没有访谈、录音和报告服务。配乐《潮汐》为本版合成的循环乐段。[模型来源及许可](docs/bay/public/licenses/README.md) 随站点提供。
+
 ## 晴屿 · 岛屿之旅
 
 [打开六岛测评](https://php2026-cs.github.io/QINGYU/islands/) · [原版梦屿](https://php2026-cs.github.io/QINGYU/)

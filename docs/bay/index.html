@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff7e7">
+  <meta name="description" content="在晴屿记录心情，做一次自我测评，或跟着海浪放松一分钟。">
+  <title>晴屿 · 你的心情小岛</title>
+  <link rel="icon" href="./public/islet.svg?v=sun1">
+  <link rel="stylesheet" href="./src/nearby.css?v=astral1215">
+  <link rel="stylesheet" href="./src/coast.css?v=astral1215">
+  <link rel="stylesheet" href="./src/sunset.css?v=astral1215">
+  <link rel="stylesheet" href="./src/voyage.css?v=astral1215">
+  <link rel="stylesheet" href="./src/bloom.css?v=astral1215">
+  <link rel="stylesheet" href="./src/flow-details.css?v=petals1215">
+  <link rel="stylesheet" href="./src/walk.css">
+  <link rel="stylesheet" href="./src/hours.css?v=4">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></symbol>
+    <symbol id="lens" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="4"/><path d="M16 10l6-4v12l-6-4"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="M20 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/><path d="M9 15.5 10 12 19 3a2 2 0 0 1 3 3l-9 9-4 .5ZM17 5l3 3"/></symbol>
+    <symbol id="support-icon" viewBox="0 0 24 24"><path d="M3 15v-3.5a9 9 0 0 1 18 0V16a5 5 0 0 1-5 5h-3"/><rect x="2" y="11" width="5" height="7" rx="2"/><rect x="17" y="11" width="5" height="7" rx="2"/><path d="M11 21h2"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="wrap header-inner">
+      <a class="brand" href="#home" data-page="home" aria-label="晴屿首页"><img src="./public/islet.svg?v=sun1" alt="">晴屿</a>
+      <nav class="top-nav" id="top-nav" aria-label="主导航">
+        <a href="#home" data-page="home">首页</a>
+        <a href="#consent" data-page="consent">自我测评</a>
+        <button data-open="calendar">心情日历</button>
+        <button data-open="lounge">放松空间</button>
+      </nav>
+      <div class="tools">
+        <div class="player">
+          <audio id="bgm-audio" loop preload="none" src="./public/tide.wav"></audio>
+          <button id="bgm-toggle" aria-pressed="false" aria-label="播放潮汐" title="播放潮汐">
+            <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="track-title">潮汐</span>
+          </button>
+          <button id="volume-toggle" aria-expanded="false" aria-controls="volume-panel" aria-label="音乐设置"><svg class="ico"><use href="#chevron"/></svg></button>
+          <div id="volume-panel" hidden>
+            <b>潮汐 · 纯音乐</b><span id="music-state" role="status">已暂停</span>
+            <label>音量 <input id="volume" type="range" min="0" max="100" value="28"><output for="volume">28%</output></label>
+          </div>
+        </div>
+        <a class="support-link" href="#support" data-page="support"><svg class="ico"><use href="#support-icon"/></svg>寻求支持</a>
+        <button class="menu-toggle" aria-label="导航菜单" aria-controls="top-nav" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="horizon" aria-hidden="true">
+      <div class="sky-clouds"><img src="./public/cloud.svg" alt=""><img src="./public/cloud.svg" alt=""></div>
+      <img class="sky-balloon" src="./public/balloon.svg" alt="">
+      <div class="far-shore"></div><div class="near-shore"></div>
+      <img class="sky-gull" src="./public/gull.svg" alt="">
+    </div>
+    <section class="page active" id="home" aria-labelledby="hero-title" data-world="garden">
+      <div class="hero">
+        <div class="coast" aria-hidden="true">
+          <img class="scene" src="./public/coast.svg?v=sun2" alt="" fetchpriority="high">
+          <div class="sun-halo"></div>
+          <div class="air">
+            <img class="cloud high" alt="" src="./public/cloud.svg">
+            <img class="cloud low" alt="" src="./public/cloud.svg">
+            <img class="cloud peach" alt="" src="./public/cloud.svg">
+            <span class="flock"><img alt="" src="./public/gull.svg"><img alt="" src="./public/gull.svg"><img alt="" src="./public/gull.svg"></span>
+            <span class="flock far"><img alt="" src="./public/gull.svg"><img alt="" src="./public/gull.svg"></span>
+          </div>
+          <div class="tide"></div>
+          <div class="boat small"><img alt="" src="./public/sail.svg"></div>
+          <div class="boat near"><img alt="" src="./public/sail.svg"></div>
+          <div class="petals"></div>
+          <div class="sunshower"></div>
+          <span class="beam"></span>
+          <div class="shimmers"></div>
+        </div>
+        <button class="beacon" aria-label="点亮灯塔" aria-pressed="false" title="点亮灯塔"></button>
+        <div id="atlas" hidden>
+          <div class="observatory" role="group" aria-label="环顾晴屿">
+            <canvas id="world" tabindex="0" aria-describedby="atlas-help" aria-label="海边栈道，方向键环顾，回车键探索，沉浸模式下加减键缩放，按零复位"></canvas>
+            <button id="expand-view" aria-pressed="false" aria-label="沉浸看海">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>沉浸看海</span>
+            </button>
+            <span class="find-label" hidden></span>
+            <div class="world-dock">
+              <div id="atlas-help"><button id="reset-view" title="复位视角" aria-label="复位视角"><svg class="ico" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg></button>
+                <span class="mouse-help">拖动环顾 · 沉浸后滚轮缩放</span><span class="touch-help">左右滑动环顾 · 沉浸后双指缩放</span>
+                <button id="find-secret" title="提示下一个彩蛋" aria-label="提示下一个彩蛋">✦ 彩蛋 <b></b></button>
+              </div>
+            </div>
+            <span class="discovery" role="status"></span>
+          </div>
+        </div>
+        <button class="cat" aria-label="摸摸海边的小猫" title="摸摸小猫">
+          <svg viewBox="0 0 210 195" aria-hidden="true">
+            <defs>
+              <linearGradient id="coat" x2=".86" y2=".48"><stop stop-color="#fff8d5"/><stop offset=".14" stop-color="#ffbe57"/><stop offset=".7" stop-color="#f48a3a"/><stop offset="1" stop-color="#d95620"/></linearGradient>
+              <linearGradient id="bib" x2=".6" y2="1"><stop stop-color="#fffef1"/><stop offset=".7" stop-color="#fff3cb"/><stop offset="1" stop-color="#ffc486"/></linearGradient>
+            </defs>
+            <ellipse cx="104" cy="175" rx="91" ry="12" fill="#8d3828" opacity=".35"/>
+            <g class="tail" fill="none" stroke-linecap="round" stroke-width="21">
+              <path d="M111 157C129 183 205 171 185 129Q180 118 168 122" stroke="#d65e20"/>
+              <path d="M161 166Q179 162 185 150" stroke="#ffa437"/>
+              <path d="M185 129Q180 118 168 122" stroke="#fff0cb"/>
+            </g>
+            <g class="kitten">
+              <path fill="url(#bib)" d="M65 85C39 119 50 151 56 157Q41 160 44 172Q48 179 69 174Q86 181 108 176Q158 180 146 136Q141 105 112 81Z"/>
+              <path fill="url(#coat)" d="M51 108C61 83 99 74 117 87C130 97 161 148 141 169Q128 180 97 172Q110 160 95 140Q80 121 51 108"/>
+              <path fill="#cb5421" d="M119 96q-7 6-20 27q18-7 28-18Zm15 21q-18 3-24 17q16-6 29-5Zm10 22q-18 0-25 10q13-3 26 3Z"/>
+              <path d="M48 97Q83 119 126 96" fill="none" stroke="#ad3021" stroke-width="9"/>
+              <g class="cat-head">
+                <path fill="url(#coat)" stroke="#fff2c3" stroke-width="3" d="M30 54Q24 7 32 8Q38 5 65 27Q82 23 98 28Q123 4 130 9Q137 15 131 53Q155 100 93 106Q43 111 24 85Q16 71 30 54Z"/>
+                <path fill="#c45322" d="M56 29Q62 44 73 52L68 26ZM76 26Q79 45 84 50L89 26ZM94 27L96 50L108 24L99 29Z"/>
+                <path fill="#c95421" d="M25 66l22 6-24 3Zm109-5-23 9 26 1Zm2 17-21 2 16 7Z"/>
+                <g class="cat-face">
+                  <path d="M35 21L40 49L57 36ZM124 21L121 49L104 36Z" fill="#ffa69b"/>
+                  <path fill="#fff6dc" d="M80 59Q68 57 60 75Q36 71 30 89Q48 109 83 108Q119 107 133 89Q125 71 103 74Q94 60 80 59"/>
+                  <g stroke="#5f2d20" fill="none" stroke-width="4" stroke-linecap="round">
+                    <path d="M46 65q7-11 15 0m37 0q7-11 15 0M72 80q4 6 8-2q5 8 9 2"/>
+                    <path d="M42 80l-28-4m28 10-24 5m102-11 27-4m-27 10 24 6" stroke-width="2.4"/>
+                  </g>
+                  <path d="M74 72h12q-6 11-12 0" fill="#8e4036"/>
+                  <ellipse cx="49" cy="74" rx="9" ry="4" fill="#ff9881"/><ellipse cx="112" cy="74" rx="9" ry="4" fill="#ff9881"/>
+                </g>
+              </g>
+            </g>
+            <path d="M0 195Q8 171 39 180Q28 171 30 163Q45 165 57 181L118 181Q125 164 146 162L139 179Q163 170 177 182L208 195Z" fill="#d86525"/>
+            <g fill="#fffbde"><circle cx="28" cy="172" r="6"/><circle cx="42" cy="180" r="5"/><circle cx="145" cy="177" r="7"/><circle cx="159" cy="183" r="4"/></g>
+            <g fill="#ffbd37"><circle cx="28" cy="172" r="2.6"/><circle cx="42" cy="180" r="2"/><circle cx="145" cy="177" r="3.5"/></g>
+          </svg>
+        </button>
+
+        <div class="hero-wrap">
+          <h1 id="hero-title">今天，心情怎么样？</h1>
+        </div>
+        <button id="go-mood">下滑记录心情 <svg class="ico"><use href="#chevron"/></svg></button>
+      </div>
+      <div class="strand" aria-hidden="true">
+        <div class="surf"></div>
+        <div class="flowers left"></div><div class="flowers right"></div>
+        <div class="fireflies"></div>
+      </div>
+      <section class="wrap deck" id="how" aria-labelledby="relax-title">
+        <section class="mood-pier" aria-labelledby="mood-heading">
+            <div class="today"><svg class="ico"><use href="#sun"/></svg><time id="date"></time><i></i><span id="greeting">你好，欢迎来到晴屿</span></div>
+            <h2 id="mood-heading">此刻，你的心情像哪种天气？</h2>
+            <p class="hero-lede">选一种天气，给今天留下一点记忆。</p>
+            <div id="weather" class="weather" role="group" aria-label="此刻的心情"></div>
+            <div class="hero-actions">
+              <button class="primary-btn" data-open="entry"><svg class="ico"><use href="#pen"/></svg><span id="record-label">记录心情</span></button>
+              <button class="secondary-btn" data-page="consent">开始自我测评 <svg class="ico"><use href="#arrow"/></svg></button>
+            </div>
+        </section>
+        <div class="deck-heading">
+          <h2 id="relax-title">给自己一点时间<svg aria-hidden="true" viewBox="0 0 36 33"><path d="m6 16 4-10m4 16L26 10m-6 18 11-3" fill="none" stroke="#ffb73d" stroke-width="4" stroke-linecap="round"/></svg></h2>
+          <button class="history" data-open="calendar">我的心情日历 <svg class="ico"><use href="#chevron"/></svg></button>
+        </div>
+        <div class="cards">
+          <button class="experience assess" data-page="consent"><img src="./public/journal.svg?v=sun1" alt=""><b>自我测评</b><span>了解近两周的状态</span><span class="go"><svg class="ico"><use href="#arrow"/></svg></span></button>
+          <button class="experience relax" data-open="breathing"><img src="./public/wind.svg?v=sun1" alt=""><b>呼吸练习</b><span>跟着节奏，放松一分钟</span><span class="go"><svg class="ico"><use href="#arrow"/></svg></span></button>
+          <button class="experience bubbles" data-open="seafoam"><img src="./public/foam.svg?v=sun1" alt=""><b>解压泡泡</b><span>戳破泡泡，放空一下</span><span class="go"><svg class="ico"><use href="#arrow"/></svg></span></button>
+        </div>
+      </section>
+      <footer class="wrap footer"><span>晴屿 · 自我测评仅供参考，不能替代专业诊断。</span><a href="#privacy" data-page="privacy-detail"><svg class="ico"><use href="#lock"/></svg>隐私与使用说明</a></footer>
+    </section>
+    <dialog id="entry" aria-labelledby="entry-title">
+      <div class="dialog-head"><h2 id="entry-title">记录心情</h2><button data-close aria-label="关闭"><svg class="ico"><use href="#close"/></svg></button></div>
+      <p class="sub" id="entry-date"></p>
+      <div id="entry-weather" class="weather" role="group" aria-label="选择天气"></div>
+      <label class="note-label" for="mood-note">想留一句话吗？<small>选填</small></label>
+      <textarea id="mood-note" maxlength="240" rows="3" placeholder="今天发生了什么……"></textarea>
+      <p class="local-note"><svg class="ico"><use href="#lock"/></svg>仅保存在此浏览器，共用设备上他人也可查看。</p>
+      <div class="dialog-actions"><button id="remove-mood" class="quiet-btn" hidden>删除记录</button><button id="save-mood" class="primary-btn">保存心情</button></div>
+      <p id="entry-error" role="alert" class="inline-error"></p>
+    </dialog>
+    <dialog id="calendar" aria-labelledby="calendar-title">
+      <div class="dialog-head"><h2 id="calendar-title">心情日历</h2><button data-close aria-label="关闭"><svg class="ico"><use href="#close"/></svg></button></div>
+      <div class="month-bar"><button id="earlier" aria-label="上个月"><svg class="ico"><use href="#chevron"/></svg></button><b id="month" aria-live="polite"></b><button id="later" aria-label="下个月"><svg class="ico"><use href="#chevron"/></svg></button></div>
+      <div id="month-days"></div>
+      <p id="summary"></p><p class="sub">点击日期即可查看或补记。记录仅保存在此浏览器。</p>
+    </dialog>
+    <dialog id="lounge" aria-labelledby="lounge-title">
+      <div class="dialog-head"><h2 id="lounge-title">放松空间</h2><button data-close aria-label="关闭"><svg class="ico"><use href="#close"/></svg></button></div>
+      <p class="sub">想怎样休息一会儿？</p>
+      <div class="options">
+        <button class="experience relax" data-open="breathing"><img src="./public/wind.svg?v=sun1" alt=""><b>呼吸练习</b><span>跟着节奏，放松一分钟</span><span class="go"><svg class="ico"><use href="#arrow"/></svg></span></button>
+        <button class="experience bubbles" data-open="seafoam"><img src="./public/foam.svg?v=sun1" alt=""><b>解压泡泡</b><span>戳破泡泡，放空一下</span><span class="go"><svg class="ico"><use href="#arrow"/></svg></span></button>
+      </div>
+    </dialog>
+    <dialog id="breathing" aria-labelledby="breath-title">
+      <div class="dialog-head"><h2 id="breath-title">呼吸练习</h2><button data-close aria-label="关闭"><svg class="ico"><use href="#close"/></svg></button></div>
+      <p class="sub">随着光圈自然呼吸，按你舒服的节奏来。</p>
+      <div class="breath-stage"><div id="orb"></div><div class="breath-info"><b id="phase" aria-live="polite">准备好了吗</b><time id="remaining">01:00</time></div></div>
+      <div class="dialog-actions"><button class="quiet-btn" id="reset-time">重新计时</button><button class="primary-btn" id="start-time">开始练习</button></div>
+    </dialog>
+    <dialog id="seafoam" aria-labelledby="foam-title">
+      <div class="dialog-head"><h2 id="foam-title">解压泡泡</h2><button data-close aria-label="关闭"><svg class="ico"><use href="#close"/></svg></button></div>
+      <p class="sub">轻轻一点，让泡泡带走一点烦恼。也可以拖动它们。</p>
+      <div id="bubble-field" role="group" aria-label="泡泡池"></div>
+      <div class="dialog-actions"><span id="bubble-status" role="status"></span><button class="secondary-btn" id="refresh-foam">再来一组</button></div>
+    </dialog>
+
+    <section class="page flow-page" id="consent" aria-labelledby="consent-title">
+      <div class="flow-wrap"><a class="back-link" href="#home" data-page="home">← 返回首页</a><div class="flow-progress"><span>体验说明</span><div class="progress-track"><i style="width:14%"></i></div><span>1 / 7</span></div>
+        <div class="flow-card"><img class="card-orb" src="./public/journal.svg?v=sun1" alt=""><span class="eyebrow">开始之前，先照顾好边界</span><h1 id="consent-title">你可以按照自己的节奏来</h1><p class="flow-lede">这是晴屿的公开预览版，可以在浏览器中体验 9 道自评题。</p>
+          <div class="info-list"><div><span class="info-symbol sage-bg">⌁</span><p><b>这不是诊断或治疗</b><small>体验内容不能代替心理咨询、医疗建议或专业评估。</small></p></div><div><span class="info-symbol blue-bg">◉</span><p><b>本地体验</b><small>预览版不调用摄像头或麦克风，也不提供访谈和报告。</small></p></div><div><span class="info-symbol pink-bg">⌫</span><p><b>答案不会上传</b><small>选项临时保留在当前页面，结束预览或刷新即可清除。</small></p></div></div>
+          <label class="consent-check"><input type="checkbox" id="agree"><span class="custom-check" aria-hidden="true"></span><span>我已了解以上说明，并愿意继续这段自我觉察体验。</span></label><p class="inline-error" id="consent-error" aria-live="polite"></p>
+          <div class="flow-actions"><button class="quiet-btn" data-page="home">暂时不开始</button><button class="primary-btn" id="continue-consent">我愿意，继续 <span>→</span></button></div>
+        </div><p class="below-note">如果你现在正处于强烈的不安或危机中，请优先联系身边可信任的人或当地专业支持。</p>
+      </div>
+    </section>
+
+    <section class="page flow-page" id="questionnaire" aria-labelledby="questionnaire-title">
+      <div class="flow-wrap"><div class="flow-progress"><span>问卷自评</span><div class="progress-track"><i style="width:28%"></i></div><span>2 / 7</span></div>
+        <div class="flow-card"><span class="eyebrow">先了解一下近两周的状态</span><h1 id="questionnaire-title">最近两周，你有多少时候…</h1><p class="flow-lede">请根据过去两周的真实感受，为每道题选择最符合的选项。</p>
+          <div class="phq-status"><span id="phq-count" role="status"></span><div id="phq-dots" role="group" aria-label="跳转到题目"></div><button id="phq-mode" type="button"><svg class="ico" aria-hidden="true"><use href="#list"/></svg><span>查看全部</span></button></div>
+          <div class="phq-list" id="phq-list"></div>
+          <div class="phq-pager"><button class="quiet-btn" id="phq-prev">← 上一题</button><button class="primary-btn" id="phq-next">下一题 →</button></div>
+          <p class="inline-error" id="phq-error" aria-live="polite"></p>
+          <div class="flow-actions"><button class="quiet-btn" data-page="consent">返回说明</button><button class="primary-btn" id="submit-phq">清除选项，结束预览</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page flow-page" id="interview" aria-labelledby="interview-title">
+      <div class="flow-wrap wide"><div class="capture-topline"><a class="back-link" href="#questionnaire" data-page="questionnaire">← 返回问卷</a><div class="flow-progress"><span>一对一访谈</span><div class="progress-track"><i style="width:71%"></i></div><span>5 / 7</span></div></div>
+        <div class="interview-grid">
+          <div class="interview-left">
+            <div class="interview-question"><span class="eyebrow" id="interview-dimension">准备中</span><h1 id="interview-title">正在准备问题…</h1><p id="interview-question-text" class="flow-lede"></p><span class="module-count" id="interview-count" role="status">第 1 / 12 题</span><button id="retry-question" class="secondary-btn" hidden>重新加载</button></div>
+            <div class="camera-live"><div class="camera-box"><video id="camera-preview" autoplay muted playsinline aria-label="摄像头实时预览" hidden></video><div class="camera-placeholder" id="camera-placeholder"><span aria-hidden="true">◉</span><b>开启摄像头，看到自己</b><small>回答时会录制画面用于评估</small></div></div><div class="camera-controls"><button class="secondary-btn" id="camera-btn">开启摄像头</button><span id="camera-status" role="status">摄像头尚未开启</span></div><p class="permission-help" id="camera-help">请保持面部居中、光线充足，回答全程录制。</p></div>
+          </div>
+          <div class="interview-right">
+            <div class="modality-tabs" role="tablist" aria-label="选择回答方式"><button class="modality-tab selected" role="tab" aria-selected="true" aria-controls="panel-voice" id="tab-voice" tabindex="0" data-tab="voice">说出来 <span>语音</span></button><button class="modality-tab" role="tab" aria-selected="false" aria-controls="panel-write" id="tab-write" tabindex="-1" data-tab="write">写下来 <span>文字</span></button></div>
+            <div class="tab-panel active" id="panel-voice" role="tabpanel" aria-labelledby="tab-voice">
+              <div class="permission-card"><div class="sound-stage" aria-hidden="true"><canvas width="720" height="156" id="voice-wave"></canvas><div class="permission-icon"><svg class="ico"><use href="#mic"/></svg></div></div><h2>用声音回答这个问题</h2><p><span id="voice-hint">结束录音后会自动上传转写，你可以修改文字后再提交。</span></p>
+                <div class="record-feedback"><div class="record-status" id="record-status" role="status">尚未开启麦克风</div><time id="record-timer" class="record-timer" role="timer" aria-label="录音时长">00:00</time></div>
+                <button class="record-btn" id="record-btn"><span class="record-dot" aria-hidden="true"></span>开始录音</button>
+                <p class="permission-help" id="mic-help">录完点结束，也可以直接改用文字回答。</p><button class="secondary-btn permission-fallback" id="mic-fallback" data-switch-tab="write" hidden>改用文字回答 →</button>
+                <div class="audio-review" id="audio-review" hidden><p>回听这段录音</p><audio id="audio-playback" controls preload="metadata" aria-label="本地录音回放"></audio><div class="audio-review-actions"><small>可回听最近一段录音。</small><button class="secondary-btn" id="rerecord-btn">重录本题</button></div></div>
+                <div class="transcript-preview" id="transcript-preview" hidden><p class="transcript-title">已经转成文字<span id="transcript-meta"></span></p><div class="transcript-text" id="transcript-text"></div><div class="transcript-actions"><button type="button" class="secondary-btn" data-switch-tab="write">去文字框修改</button><small>还想补充就再点「再说一段」，两段会接在一起。</small></div></div>
+              </div>
+            </div>
+            <div class="tab-panel" id="panel-write" role="tabpanel" aria-labelledby="tab-write" hidden><label class="field-label" for="reflection">用文字回答这个问题</label><p class="field-hint">可以只写一两句话，按自己的节奏慢慢来。</p><textarea id="reflection" name="reflection" autocomplete="off" maxlength="800" placeholder="写下你的回答……"></textarea><div class="field-foot"><span>回答仅用于本次评估</span><span id="char-count">0 / 800</span></div></div>
+            <div class="capture-aside"><div class="aside-mark">☼</div><h2>按你的节奏来</h2><p>每个问题都可以用语音或文字回答，没有标准答案，说真实感受就好。</p><div class="aside-rule"></div><div class="privacy-mini"><span>⌑</span><p><b>录音和文字将提交至服务器</b><small>尽量避免填写姓名、学号等个人信息。</small></p></div></div>
+            <div class="interview-actions"><button class="quiet-btn" id="prev-question" disabled>上一题</button><button class="primary-btn" id="submit-answer">提交本题 →</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page flow-page" id="prep" aria-labelledby="prep-title"><div class="flow-wrap"><div class="flow-progress"><span>准备访谈</span><div class="progress-track"><i style="width:57%"></i></div><span>4 / 7</span></div><div class="progress-card"><div class="breath-mark" aria-hidden="true"><span></span><i></i><b></b></div><span class="eyebrow">访谈准备</span><h1 id="prep-title">正在准备访谈问题</h1><p>系统正在结合你刚才的自述，为接下来的访谈准备更贴切的问题。通常需要十几秒，请保持页面打开、不要刷新。</p><div class="progress-detail"><span class="tiny-sun" aria-hidden="true">☼</span><span id="prep-status" role="status">正在生成专属问题…</span></div><div class="pause-actions"><button class="primary-btn" id="enter-interview" hidden>进入访谈 <span aria-hidden="true">→</span></button><button class="quiet-btn" id="back-to-summary" hidden>返回修改自述</button></div></div></div></section>
+
+    <section class="page flow-page" id="progress" aria-labelledby="progress-title"><div class="flow-wrap"><div class="flow-progress"><span>生成报告</span><div class="progress-track"><i style="width:85%"></i></div><span>6 / 7</span></div><div class="progress-card"><div class="breath-mark" aria-hidden="true"><span></span><i></i><b></b></div><span class="eyebrow">正在为你整理</span><h1 id="progress-title">稍等，正在生成你的评估报告</h1><p>系统正在结合你的问卷自评和访谈回答进行多模态分析。可能需要几分钟，请保持页面打开、不要刷新。</p><div class="progress-detail"><span class="tiny-sun" aria-hidden="true">☼</span><span id="progress-status" role="status">正在分析…</span></div><div class="pause-actions"><button class="primary-btn" id="view-sample" hidden>查看评估报告 <span aria-hidden="true">→</span></button><button class="quiet-btn" id="cancel-progress">返回修改回答</button></div></div></div></section>
+
+    <section class="page flow-page result-page" id="result" aria-labelledby="result-title"><div class="flow-wrap wide"><div class="flow-progress"><span>评估结果</span><div class="progress-track"><i style="width:100%"></i></div><span>7 / 7</span></div><div class="result-banner"><span class="demo-pill"><i></i><span id="result-risk-pill">评估结果</span></span><span id="result-risk-note">仅作筛查参考，不构成医学诊断</span></div>
+        <div class="result-heading"><img class="result-flower" src="./public/islet.svg?v=sun1" alt=""><div><span class="eyebrow">给此刻的你</span><h1 id="result-title">先温柔地，接住自己的感受</h1><p>你愿意停下来关心自己，这本身就是很重要的一步。</p></div></div>
+        <div class="risk-scale" id="risk-scale"><p class="risk-scale-title">PHQ-9 问卷自评 <b id="questionnaire-score"></b><small>此处只展示问卷分数，综合风险还会参考访谈。</small></p><div class="risk-row" data-idx="0"><span class="risk-range">0–4 分</span><span class="risk-label">无明显抑郁</span></div><div class="risk-row" data-idx="1"><span class="risk-range">5–9 分</span><span class="risk-label">轻度</span></div><div class="risk-row" data-idx="2"><span class="risk-range">10–14 分</span><span class="risk-label">中度</span></div><div class="risk-row" data-idx="3"><span class="risk-range">15–19 分</span><span class="risk-label">中重度</span></div><div class="risk-row" data-idx="4"><span class="risk-range">20–27 分</span><span class="risk-label">重度</span></div></div><p class="risk-level-note" id="risk-level-note" hidden></p>
+        <div class="result-grid">
+          <article class="sample-card"><div class="sample-top"><span id="result-risk-level">风险等级</span><span class="demo-tag" id="result-model-tag">多模态评估</span></div><h2 id="result-risk-title">正在整理</h2><div class="report-prose" id="result-report"></div><div class="sample-disclaimer">本结果仅作心理健康筛查参考，不构成医学诊断，请以专业评估为准。</div></article>
+          <div class="result-side">
+            <article class="care-card"><span class="care-icon" aria-hidden="true">☀</span><span class="eyebrow">可以尝试的小小行动</span><h2 id="care-title">今天，为自己留出 10 分钟</h2><ul id="care-list"><li>喝一杯水，留意此刻的身体感受。</li><li>与信任的人聊一聊近期的感受。</li><li>如果困扰持续，可以寻求专业支持。</li></ul><a href="#support" data-page="support">查看心理支持方式 <span aria-hidden="true">→</span></a><small class="external-note">支持页面提供明确的心理援助与紧急求助入口。</small></article>
+            <article class="attr-card"><span class="eyebrow">系统的判断依据</span><h2>哪些信号影响了这次结果</h2><div class="attr-list" id="attr-list"><p class="attr-empty">报告生成后，这里会显示各类信号的影响程度。</p></div><p class="attr-note">数值为「去掉这一类信号前后」的分差：正值表示它整体推高了风险，负值表示它提示了保护性信息。这三项只解释多模态部分对得分的修正（总分七成来自问卷），仅作相对比较，不是诊断依据。</p></article>
+            <article class="next-card"><div class="next-head"><span class="tier-pill" id="tier-pill">一级</span><span class="tier-name" id="tier-name">保持观察，自我调适</span></div><p class="next-text" id="referral-text">下一步建议会在报告生成后显示。</p></article>
+            <article class="nearby-card" id="nearby-card"><span class="eyebrow">附近资源</span><h2>离你不远的地方</h2><p class="nearby-hint" id="nearby-hint">选一个方向，我们帮你找附近的选择。</p><div class="nearby-cats" id="nearby-cats"><button class="nearby-cat" data-cat="hospital">🏥 附近医院</button><button class="nearby-cat" data-cat="food">🍜 附近小吃</button><button class="nearby-cat" data-cat="coffee">☕ 咖啡厅</button><button class="nearby-cat" data-cat="spot">🌳 景点</button><button class="nearby-cat" data-cat="book">📚 书店</button><button class="nearby-cat" data-cat="route">🚶 放松路线</button></div><div id="nearby-result" class="nearby-result" hidden></div></article>
+          </div>
+        </div>
+        <div class="result-actions"><button class="secondary-btn" id="restart">重新体验</button><button class="quiet-btn" id="clear-data">清除本页分享内容</button></div>
+        <div class="result-warning"><span>♡</span><p><b>晴屿不能诊断心理疾病，也不能替代专业帮助。</b><br>如你正经历强烈痛苦或危机，请及时联系学校心理中心或拨打心理援助热线（如 12356）。</p></div>
+      </div></section>
+
+    <section class="page flow-page" id="privacy-detail" aria-labelledby="privacy-title"><div class="flow-wrap"><a class="back-link" href="#home" data-page="home">← 返回首页</a><div class="flow-card privacy-card"><span class="eyebrow">你的感受，值得被尊重</span><h1 id="privacy-title">隐私与使用说明</h1><p class="flow-lede">心情日历和自我测评各自独立。日历里的心情和文字只保存在当前浏览器，不会提交给测评服务。同一浏览器的使用者可以查看，点击日历中的记录即可修改或删除。网页还会在本机记住你选择的光照时段。公开版问卷只在当前页面内预览，结束预览或刷新页面即可清除选择，不上传答案，不录制音视频，也不生成报告。</p><div class="flow-actions"><button class="primary-btn" data-page="home">我知道了，返回首页 <span aria-hidden="true">→</span></button></div></div></div></section>
+
+    <section class="page flow-page" id="support" aria-labelledby="support-title"><div class="flow-wrap"><a class="back-link" id="support-back" href="#home" data-page="home">← 返回首页</a><div class="flow-card support-card"><span class="eyebrow">需要时，有人可以陪你一起面对</span><h1 id="support-title">找到适合你的支持</h1><p class="flow-lede">以下入口面向中国大陆。其他地区请使用当地的心理支持与紧急服务。</p><div class="support-options"><article><h2>心理援助与咨询</h2><p>12356 是全国统一心理援助热线，可提供心理咨询、心理疏导与危机干预等支持。服务时间以当地安排为准。</p><a class="secondary-btn support-phone" href="tel:12356">拨打 12356 <span aria-hidden="true">↗</span></a><a class="source-link" href="https://www.nhc.gov.cn/yzygj/c100068/202412/49a1a65386cd4be582d4702fd0926ee8.shtml" target="_blank" rel="noopener noreferrer">查看国家卫生健康委说明 ↗</a></article><article><h2>需要紧急救助时</h2><p>如果生命受到威胁或需要紧急医疗救助，请直接联系 120 或 110，并向身边可信任的人求助。心理援助热线不能替代现场急救。</p><div class="emergency-links"><a class="secondary-btn" href="tel:120">医疗急救 120</a><a class="secondary-btn" href="tel:110">报警求助 110</a></div><a class="source-link" href="https://www.nhc.gov.cn/xcs/c100122/202501/5039a41e26d240b09c3f625f879961d5.shtml" target="_blank" rel="noopener noreferrer">查看官方服务职责说明 ↗</a></article></div><p class="support-note">本网站不提供实时咨询、危机监测或诊疗服务。</p></div></div></section>
+  </main>
+  <div class="geo-modal-mask" id="geo-modal" hidden>
+    <div class="geo-modal-card" role="dialog" aria-modal="true" aria-labelledby="geo-modal-title">
+      <h2 id="geo-modal-title">需要你的位置</h2>
+      <p>开启定位后，我们可以帮你找到附近的医院、安静的去处，或与你兴趣相关的地方。</p>
+      <p class="geo-modal-note">不开启也能查看报告，只是无法获得位置相关的针对性建议。</p>
+      <div class="geo-modal-actions">
+        <button class="primary-btn" id="geo-allow">开启定位</button>
+        <button class="quiet-btn" id="geo-deny">暂不开启</button>
+      </div>
+    </div>
+  </div>
+  <div class="poi-modal-mask" id="poi-modal" hidden>
+    <div class="poi-modal-card" role="dialog" aria-modal="true">
+      <button class="poi-close" id="poi-close" aria-label="关闭">×</button>
+      <div class="poi-photos" id="poi-photos"></div>
+      <h2 id="poi-name"></h2>
+      <div class="poi-meta" id="poi-meta"></div>
+      <p class="poi-addr" id="poi-addr"></p>
+      <div class="poi-actions" id="poi-actions"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./src/voyage.js?v=astral1215"></script>
+  <script src="./src/app.js?v=astral1215"></script>
+  <script src="./src/island.js?v=astral1215"></script>
+  <script src="./src/sunset.js?v=astral1215"></script>
+  <script src="./src/three.min.js?v=astral1215"></script>
+  <script src="./src/greenery.js"></script>
+  <script src="./src/miniatures.js?v=baylight4"></script>
+  <script src="./src/pigments.js?v=astral1215"></script>
+  <script src="./src/grove-maps.js?v=astral1215"></script>
+  <script src="./src/highlands.js?v=alpine1215"></script>
+  <script src="./src/verdure.js?v=baylight4"></script>
+  <script src="./src/grove.js?v=baylight4"></script>
+  <script src="./src/bronze.js"></script>
+  <script src="./src/garden-light.js"></script>
+  <script src="./src/hours.js?v=4"></script>
+  <script src="./src/estuary.js?v=4"></script>
+  <script src="./src/promenade.js"></script>
+  <script src="./src/coastline.js?v=baylight4"></script>
+  <script src="./src/lettering.js?v=astral1215"></script>
+  <script src="./src/bloom.js?v=baylight4"></script>
+</body>
+</html>

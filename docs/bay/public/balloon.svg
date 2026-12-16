@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 218">
+ <defs>
+  <radialGradient id="melon" cx=".27" cy=".23" r=".85">
+   <stop stop-color="#ffbf75"/><stop offset=".49" stop-color="#ff7944"/><stop offset=".76" stop-color="#eb5139"/><stop offset="1" stop-color="#b14132"/>
+  </radialGradient>
+  <linearGradient id="silk" x1=".18" x2=".8" y2="1">
+   <stop stop-color="#fffef3"/><stop offset=".6" stop-color="#ffe6ad"/><stop offset="1" stop-color="#ee9a65"/>
+  </linearGradient>
+  <linearGradient id="basket"><stop stop-color="#ffd36b"/><stop offset="1" stop-color="#a64923"/></linearGradient>
+ </defs>
+ <path d="M56 152L68 193M104 152L92 193M74 157L77 191M86 157L83 191" fill="none" stroke="#98513a" stroke-width="2"/>
+ <path d="M80 6C36 6 6 37 6 76C6 120 44 134 59 164Q80 171 101 164C116 134 154 120 154 76C154 37 124 6 80 6" fill="url(#melon)"/>
+ <path d="M77 6C46 6 23 40 24 79C25 115 53 140 64 165L73 166C61 123 52 112 52 76Q52 14 77 6M81 6Q112 10 111 74C109 116 95 136 86 166L97 165C108 141 137 109 138 78Q140 14 81 6" fill="url(#silk)"/>
+ <path d="M9 89Q79 125 151 89L148 99Q83 130 12 99Z" fill="#ffe39e"/>
+ <path d="M9 80Q79 117 151 80" fill="none" stroke="#fff5cd" stroke-width="2"/>
+ <path d="M56 160Q80 166 104 160L99 170H61Z" fill="#a33c24"/>
+ <path d="M63 188H97L94 207Q81 211 66 207Z" fill="url(#basket)"/>
+ <rect x="61" y="185" width="38" height="7" rx="3" fill="#a35229"/>
+ <path d="M75 16Q64 31 63 62" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".4" fill="none"/>
+</svg>

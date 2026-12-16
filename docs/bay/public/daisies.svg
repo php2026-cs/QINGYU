@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 225">
+ <defs>
+  <g id="d" fill="#fffdf2">
+   <ellipse rx="6" ry="16"/><ellipse rx="6" ry="16" transform="rotate(60)"/><ellipse rx="6" ry="16" transform="rotate(120)"/>
+   <circle r="5" fill="#ffb731"/>
+  </g>
+ </defs>
+ <path d="M19 202Q118 148 109 54M53 185Q36 94 53 33M28 199Q86 171 138 145M47 189L85 108" fill="none" stroke="#af602c" stroke-width="3"/>
+ <path fill="#cf612d" d="M59 166Q20 157 21 86Q54 92 59 166M41 200Q89 162 146 178Q140 211 41 200M94 127Q113 77 147 78Q138 116 94 127"/>
+ <path fill="#ed8a2c" d="M43 99Q48 62 78 49Q78 95 43 99M87 161Q86 125 117 112Q120 140 87 161M107 95Q79 66 86 29Q111 38 107 95M42 212Q86 184 114 195Q98 220 42 212"/>
+ <path fill="#ffb63d" d="M53 162Q46 99 68 80Q83 105 53 162M74 187Q104 144 146 162Q129 183 74 187"/>
+ <use href="#d" transform="translate(55 27) rotate(10) scale(1.2)"/>
+ <use href="#d" transform="translate(110 59) rotate(15)"/>
+ <use href="#d" transform="translate(85 109) scale(.8)"/>
+ <use href="#d" transform="translate(140 144) rotate(30) scale(.68)"/>
+ <use href="#d" transform="translate(66 184) rotate(25) scale(1.35)"/>
+ <use href="#d" transform="translate(39 146) rotate(20)"/>
+</svg>

@@ -1,0 +1,711 @@
+{
+  "retrieved": "2026-12-15",
+  "source": "https://tevy.dev/models.json",
+  "assets": [
+    {
+      "slug": "carousel",
+      "name": "Carousel",
+      "category": "buildings",
+      "tags": [
+        "themepark",
+        "carousel",
+        "merry-go-round",
+        "roundabout",
+        "amusement park",
+        "fairground",
+        "funfair",
+        "ride",
+        "carnival",
+        "structure"
+      ],
+      "description": "A 14 m round carousel with a red and cream striped canopy, painted rounding boards and a mirrored centre drum, all lit by bulbs. Two rings of seats (little cars, carriages and benches) ride on brass poles over a planked platform.",
+      "license": "CC0-1.0",
+      "version": 2,
+      "changes": "Fixed flickering where overlapping surfaces shared the same plane.",
+      "created": "2026-10-28",
+      "updated": "2026-11-06",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 15,
+        "y": 10,
+        "z": 15
+      },
+      "parts": [
+        "platform",
+        "canopy",
+        "seat_outer_01",
+        "seat_outer_02",
+        "seat_outer_03",
+        "seat_outer_04",
+        "seat_outer_05",
+        "seat_outer_06",
+        "seat_outer_07",
+        "seat_outer_08",
+        "seat_outer_09",
+        "seat_outer_10",
+        "seat_outer_11",
+        "seat_outer_12",
+        "seat_inner_01",
+        "seat_inner_02",
+        "seat_inner_03",
+        "seat_inner_04",
+        "seat_inner_05",
+        "seat_inner_06",
+        "seat_inner_07",
+        "seat_inner_08",
+        "seat_inner_09",
+        "seat_inner_10",
+        "seat_inner_11",
+        "seat_inner_12"
+      ],
+      "animations": [],
+      "wind": false,
+      "preview": "/models/carousel/v2/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/carousel/v2/lod0.glb",
+          "bytes": 2790588,
+          "sha256": "7f994df1c5050176e162699f3122b36df61aa725eead55e24e1b6d7682cdb7af",
+          "triangles": 30180
+        },
+        {
+          "lod": 1,
+          "path": "/models/carousel/v2/lod1.glb",
+          "bytes": 959996,
+          "sha256": "8ffb404031aec922f7d4e5afd316172f1ce5ce0b75c3dce820fe200e5f28070a",
+          "triangles": 14068
+        },
+        {
+          "lod": 2,
+          "path": "/models/carousel/v2/lod2.glb",
+          "bytes": 267372,
+          "sha256": "35c27058e76916cf0aef34182531080df7895048ded27574e63af8272c14f0f5",
+          "triangles": 2768
+        }
+      ]
+    },
+    {
+      "slug": "cherry-blossom-tree",
+      "name": "Cherry Blossom Tree",
+      "category": "trees",
+      "tags": [
+        "tree",
+        "cherry",
+        "cherry blossom",
+        "sakura",
+        "broadleaf",
+        "flowering",
+        "spring",
+        "park",
+        "street",
+        "east asia"
+      ],
+      "description": "Flowering park cherry tree in full bloom, about 8 m tall and 10 m wide. A short, dark trunk with banded bark splits low into long, spreading limbs under a broad umbrella crown of pale pink blossom.",
+      "license": "CC0-1.0",
+      "version": 1,
+      "changes": "First release.",
+      "created": "2026-10-28",
+      "updated": "2026-10-28",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 12.107,
+        "y": 7.825,
+        "z": 11.46
+      },
+      "parts": [],
+      "animations": [],
+      "wind": true,
+      "preview": "/models/cherry-blossom-tree/v1/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/cherry-blossom-tree/v1/lod0.glb",
+          "bytes": 1778124,
+          "sha256": "47ca17561d08a92bb61777dcd524657ef94b85be1d0a29980c2dceeae1815482",
+          "triangles": 25042
+        },
+        {
+          "lod": 1,
+          "path": "/models/cherry-blossom-tree/v1/lod1.glb",
+          "bytes": 559696,
+          "sha256": "02bffd00e029da46e51c26ba92bff3d97046ea4a02419a9fc68130335e006225",
+          "triangles": 6780
+        },
+        {
+          "lod": 2,
+          "path": "/models/cherry-blossom-tree/v1/lod2.glb",
+          "bytes": 167632,
+          "sha256": "76c6ce16b2cd483df97a9a5b6ca56d4af45e83f2d5bdbca9ffb435f0a6c02e7f",
+          "triangles": 1920
+        }
+      ]
+    },
+    {
+      "slug": "ferris-wheel",
+      "name": "Ferris Wheel",
+      "category": "buildings",
+      "tags": [
+        "landmark",
+        "ferris wheel",
+        "fairground",
+        "amusement park",
+        "funfair",
+        "ride",
+        "carnival",
+        "observation wheel",
+        "structure"
+      ],
+      "description": "Steel ferris wheel about 40 m tall with 24 open gondolas in red, blue and yellow. White trussed rims lined with bulbs, lattice towers, a plank boarding platform and a ticket booth. Each gondola hangs from its own pivot: counter-rotate it to keep it level as the wheel turns.",
+      "license": "CC0-1.0",
+      "version": 2,
+      "changes": "Fixed flickering where overlapping surfaces shared the same plane.",
+      "created": "2026-10-27",
+      "updated": "2026-11-06",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 37.9,
+        "y": 40.61,
+        "z": 14.963
+      },
+      "parts": [
+        "wheel",
+        "gondola_01",
+        "gondola_02",
+        "gondola_03",
+        "gondola_04",
+        "gondola_05",
+        "gondola_06",
+        "gondola_07",
+        "gondola_08",
+        "gondola_09",
+        "gondola_10",
+        "gondola_11",
+        "gondola_12",
+        "gondola_13",
+        "gondola_14",
+        "gondola_15",
+        "gondola_16",
+        "gondola_17",
+        "gondola_18",
+        "gondola_19",
+        "gondola_20",
+        "gondola_21",
+        "gondola_22",
+        "gondola_23",
+        "gondola_24",
+        "door_booth"
+      ],
+      "animations": [],
+      "wind": false,
+      "preview": "/models/ferris-wheel/v2/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/ferris-wheel/v2/lod0.glb",
+          "bytes": 1874508,
+          "sha256": "b1353fb1db47c37e2d131a9cf1884d7454efbeb1788b073944c4722934fc074e",
+          "triangles": 46790
+        },
+        {
+          "lod": 1,
+          "path": "/models/ferris-wheel/v2/lod1.glb",
+          "bytes": 653928,
+          "sha256": "aca5c70c95ec102f5cf0fd833acf1f6b908a29b7a94cbc08408039bb78c09059",
+          "triangles": 23676
+        },
+        {
+          "lod": 2,
+          "path": "/models/ferris-wheel/v2/lod2.glb",
+          "bytes": 173244,
+          "sha256": "f12a8b6ab6088844ce360f756926048234a85824dd95a1698ac722deda42db07",
+          "triangles": 3988
+        }
+      ]
+    },
+    {
+      "slug": "kohaku-koi",
+      "name": "Kohaku Koi",
+      "category": "props",
+      "tags": [
+        "koi",
+        "carp",
+        "fish",
+        "pond",
+        "garden",
+        "japanese garden",
+        "animal",
+        "east asia"
+      ],
+      "description": "A single koi carp about 0.6 m long, its body bent mid-stroke. Kohaku pattern: pearly white scales with bold red patches along the back.",
+      "license": "CC0-1.0",
+      "version": 1,
+      "changes": "First release.",
+      "created": "2026-11-07",
+      "updated": "2026-11-07",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 0.601,
+        "y": 0.221,
+        "z": 0.34
+      },
+      "parts": [],
+      "animations": [],
+      "wind": false,
+      "preview": "/models/kohaku-koi/v1/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/kohaku-koi/v1/lod0.glb",
+          "bytes": 77024,
+          "sha256": "c6b2bd78eadbc17ba8e101bde062ed6034b2ac3b099431bdc381b2f54a0c14e7",
+          "triangles": 546
+        },
+        {
+          "lod": 1,
+          "path": "/models/kohaku-koi/v1/lod1.glb",
+          "bytes": 59396,
+          "sha256": "d9445f85aa7c1dfc262fa3fb762d90c0eacb52f66059c3863534a36c9fd21bae",
+          "triangles": 235
+        },
+        {
+          "lod": 2,
+          "path": "/models/kohaku-koi/v1/lod2.glb",
+          "bytes": 25764,
+          "sha256": "38125cdccd24a6aa87b68d5bc8cce29b8ad8fa8b5402a928da3132e69e2961bb",
+          "triangles": 86
+        }
+      ]
+    },
+    {
+      "slug": "lighthouse",
+      "name": "Lighthouse",
+      "category": "buildings",
+      "tags": [
+        "landmark",
+        "lighthouse",
+        "coast",
+        "harbour",
+        "sea",
+        "beacon",
+        "tower",
+        "cottage",
+        "maritime",
+        "structure"
+      ],
+      "description": "Coastal lighthouse about 30 m tall with an attached keeper's cottage, on a rocky outcrop. A tapering white-rendered tower on a granite plinth, a corbelled gallery with an iron railing, a black glazed lantern around a rotating lens, and a slate-roofed cottage.",
+      "license": "CC0-1.0",
+      "version": 2,
+      "changes": "Fixed flickering where overlapping surfaces shared the same plane.",
+      "created": "2026-10-27",
+      "updated": "2026-11-06",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 25.031,
+        "y": 29.67,
+        "z": 17.114
+      },
+      "parts": [
+        "lens",
+        "door",
+        "door_cottage"
+      ],
+      "animations": [],
+      "wind": false,
+      "preview": "/models/lighthouse/v2/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/lighthouse/v2/lod0.glb",
+          "bytes": 2797900,
+          "sha256": "0ee4b4231309127f436f9adb3fdc4427ab9369eda62e4b8df3740c3e28730425",
+          "triangles": 19140
+        },
+        {
+          "lod": 1,
+          "path": "/models/lighthouse/v2/lod1.glb",
+          "bytes": 848816,
+          "sha256": "c0deb9956b40f76784fe7a641bbb65f186098a4439fcd7384ebfe87d6048ce0a",
+          "triangles": 9802
+        },
+        {
+          "lod": 2,
+          "path": "/models/lighthouse/v2/lod2.glb",
+          "bytes": 205640,
+          "sha256": "debb098a37c28037857bc47c55865ef356b91997dba1df7782ef438ac37a11fc",
+          "triangles": 4289
+        }
+      ]
+    },
+    {
+      "slug": "park-bench",
+      "name": "Park Bench",
+      "category": "props",
+      "tags": [
+        "park bench",
+        "bench",
+        "seat",
+        "street furniture",
+        "wood",
+        "cast iron",
+        "park",
+        "street",
+        "town"
+      ],
+      "description": "Wooden park bench, 1.8 m long with the seat at 0.45 m. Five weathered seat slats and three back slats bolted to two black cast-iron side frames with armrests, joined by a steel tie bar.",
+      "license": "CC0-1.0",
+      "version": 1,
+      "changes": "First release.",
+      "created": "2026-10-26",
+      "updated": "2026-10-26",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 1.8,
+        "y": 0.918,
+        "z": 0.684
+      },
+      "parts": [],
+      "animations": [],
+      "wind": false,
+      "preview": "/models/park-bench/v1/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/park-bench/v1/lod0.glb",
+          "bytes": 955736,
+          "sha256": "9525b92636291def968243fb78f9d13ae18597b4835006c6d0b7056591e49787",
+          "triangles": 3512
+        },
+        {
+          "lod": 1,
+          "path": "/models/park-bench/v1/lod1.glb",
+          "bytes": 300552,
+          "sha256": "f2003970d7ff91e969b9c56689c543a1f8a4716fb24464e96753a32fc396fb8f",
+          "triangles": 1880
+        },
+        {
+          "lod": 2,
+          "path": "/models/park-bench/v1/lod2.glb",
+          "bytes": 92956,
+          "sha256": "0b949f38ee02166fda12acf6438e8f6dc344a0d8b04aa1df85acc2766c0ef694",
+          "triangles": 728
+        }
+      ]
+    },
+    {
+      "slug": "red-fox",
+      "name": "Red Fox",
+      "category": "animals",
+      "tags": [
+        "animal",
+        "red fox",
+        "fox",
+        "wildlife",
+        "rigged",
+        "animated",
+        "predator",
+        "forest",
+        "roadside"
+      ],
+      "description": "Red fox, 0.40 m at the shoulder with a 0.7 m body and a 0.4 m bushy white-tipped tail. Orange-red coat, white chin and chest, black lower legs and black ear backs. Walk and trot play in place: move it at 1 m/s walking and 2.5 m/s trotting.",
+      "license": "CC0-1.0",
+      "version": 1,
+      "changes": "First release.",
+      "created": "2026-10-27",
+      "updated": "2026-10-27",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 0.194,
+        "y": 0.606,
+        "z": 1.087
+      },
+      "parts": [],
+      "animations": [
+        {
+          "name": "idle",
+          "duration": 6.033
+        },
+        {
+          "name": "graze",
+          "duration": 5.033
+        },
+        {
+          "name": "trot",
+          "duration": 0.4
+        },
+        {
+          "name": "walk",
+          "duration": 0.667
+        }
+      ],
+      "wind": false,
+      "preview": "/models/red-fox/v1/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/red-fox/v1/lod0.glb",
+          "bytes": 1475056,
+          "sha256": "1eb74228b1669ef8a95dfc9d16fce22fb1bcad6c5df738583b33dfd6cfd2e304",
+          "triangles": 11000
+        },
+        {
+          "lod": 1,
+          "path": "/models/red-fox/v1/lod1.glb",
+          "bytes": 550600,
+          "sha256": "901920897cc62ba153ffd0ba705d26f0ee0d6bca1d6f50ad7888ac8196ce5ccb",
+          "triangles": 4500
+        },
+        {
+          "lod": 2,
+          "path": "/models/red-fox/v1/lod2.glb",
+          "bytes": 204152,
+          "sha256": "2816831cdd73be58e732e03a9cc54b66696ed9b9022eee83324f6451bc34bb5a",
+          "triangles": 1000
+        }
+      ]
+    },
+    {
+      "slug": "windmill",
+      "name": "Tower Windmill",
+      "category": "buildings",
+      "tags": [
+        "landmark",
+        "windmill",
+        "tower mill",
+        "mill",
+        "rural",
+        "farm",
+        "village",
+        "historic",
+        "stone",
+        "structure"
+      ],
+      "description": "Stone tower windmill about 18 m tall to the top of its cap, with four lattice sails 24 m across. A tapering rubble-stone tower with small windows and a plank door, a timber gallery on struts, and a white boarded cap with a tail pole.",
+      "license": "CC0-1.0",
+      "version": 2,
+      "changes": "Fixed flickering where overlapping surfaces shared the same plane.",
+      "created": "2026-10-27",
+      "updated": "2026-11-06",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 23.895,
+        "y": 27.298,
+        "z": 12.862
+      },
+      "parts": [
+        "cap",
+        "sails",
+        "door"
+      ],
+      "animations": [],
+      "wind": false,
+      "preview": "/models/windmill/v2/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/windmill/v2/lod0.glb",
+          "bytes": 2537764,
+          "sha256": "8a2346b7069b2e5af21b057d5f571befe36c6e814e67c1daab6a9a209c47308f",
+          "triangles": 10310
+        },
+        {
+          "lod": 1,
+          "path": "/models/windmill/v2/lod1.glb",
+          "bytes": 764644,
+          "sha256": "07d9c1caea8e43c5608deaaf076eae1cc49d36d54720faead9349d0a92e3b8c5",
+          "triangles": 5642
+        },
+        {
+          "lod": 2,
+          "path": "/models/windmill/v2/lod2.glb",
+          "bytes": 191732,
+          "sha256": "15c3b5eec21973ecdaf203622eca4148fb9454a739b621aab233e83cec8fc123",
+          "triangles": 2458
+        }
+      ]
+    },
+    {
+      "slug": "mossy-rocks",
+      "name": "Mossy Granite Rocks",
+      "category": "rocks",
+      "tags": [
+        "rock",
+        "stones",
+        "granite",
+        "moss",
+        "lichen",
+        "forest",
+        "nature",
+        "set"
+      ],
+      "description": "Group of three weathered granite stones, about 25, 45 and 70 cm across, with moss cushions on top and lichen on the sides. One mesh with the origin on the ground at the centre of the group; the stones sit a few centimetres into the ground.",
+      "license": "CC0-1.0",
+      "version": 1,
+      "changes": "First release.",
+      "created": "2026-10-26",
+      "updated": "2026-10-26",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 1.143,
+        "y": 0.345,
+        "z": 0.729
+      },
+      "parts": [],
+      "animations": [],
+      "wind": false,
+      "preview": "/models/mossy-rocks/v1/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/mossy-rocks/v1/lod0.glb",
+          "bytes": 733324,
+          "sha256": "381be278f0a495c9f324c6ac75efc10d6b081cf46dc0602ca1741c9916e07b76",
+          "triangles": 8995
+        },
+        {
+          "lod": 1,
+          "path": "/models/mossy-rocks/v1/lod1.glb",
+          "bytes": 246936,
+          "sha256": "03d5d3549eb7c9ccb56e21bc535fa26bbbb10d5fa13c74361a83133fea1e096a",
+          "triangles": 2395
+        },
+        {
+          "lod": 2,
+          "path": "/models/mossy-rocks/v1/lod2.glb",
+          "bytes": 73592,
+          "sha256": "ccf9a55b04577d58f62444fc18cd0560b76630f51ee9b1365b38801b9dca13f5",
+          "triangles": 439
+        }
+      ]
+    },
+    {
+      "slug": "rock-outcrop",
+      "name": "Mossy Granite Outcrop",
+      "category": "terrain",
+      "tags": [
+        "terrain",
+        "rock",
+        "outcrop",
+        "bedrock",
+        "granite",
+        "moss",
+        "scenery"
+      ],
+      "description": "Low bedrock outcrop of jointed granite gneiss, about 8.5 x 6 m and 2.3 m high. Stepped shelves and blocks split by joints, moss carpets on the tops and in the cracks, lichen on the sides and a damp, dirty foot. It sinks 0.5 m into any terrain.",
+      "license": "CC0-1.0",
+      "version": 1,
+      "changes": "First release.",
+      "created": "2026-10-26",
+      "updated": "2026-10-26",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 9.575,
+        "y": 2.9,
+        "z": 6.239
+      },
+      "parts": [],
+      "animations": [],
+      "wind": false,
+      "preview": "/models/rock-outcrop/v1/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/rock-outcrop/v1/lod0.glb",
+          "bytes": 2662120,
+          "sha256": "e2391d6867fa95d98fbcea08f9c3141495946b528c3e19f2894332442f96f287",
+          "triangles": 15999
+        },
+        {
+          "lod": 1,
+          "path": "/models/rock-outcrop/v1/lod1.glb",
+          "bytes": 845036,
+          "sha256": "33f480f681515a4328d991900ddc53d3a6b45b9caa41615f151c9df9de173a4c",
+          "triangles": 4500
+        },
+        {
+          "lod": 2,
+          "path": "/models/rock-outcrop/v1/lod2.glb",
+          "bytes": 248164,
+          "sha256": "38227abdf62911c8cb233b774460e792a9ee0b94cd1acf49010d7b3a06d52762",
+          "triangles": 900
+        }
+      ]
+    },
+    {
+      "slug": "tree-fern",
+      "name": "Tree Fern",
+      "category": "trees",
+      "tags": [
+        "tree",
+        "fern",
+        "tree fern",
+        "tropical",
+        "jungle",
+        "rainforest",
+        "garden",
+        "nature"
+      ],
+      "description": "Tree fern about 5 m tall with a slender fibrous trunk, dark and thickened at the foot. A spreading crown of long arching fronds sits over a skirt of dead brown fronds, with tight hairy fiddleheads uncoiling in the centre.",
+      "license": "CC0-1.0",
+      "version": 1,
+      "changes": "First release.",
+      "created": "2026-11-07",
+      "updated": "2026-11-07",
+      "units": "meters",
+      "up": "+Y",
+      "forward": "+Z",
+      "dimensions": {
+        "x": 5.039,
+        "y": 5.476,
+        "z": 5.871
+      },
+      "parts": [],
+      "animations": [],
+      "wind": true,
+      "preview": "/models/tree-fern/v1/preview.webp",
+      "files": [
+        {
+          "lod": 0,
+          "path": "/models/tree-fern/v1/lod0.glb",
+          "bytes": 1703788,
+          "sha256": "47ceadcb16e0e9937ba5250c9bb134597036f7836bce4ea38f10cb9134f26ff6",
+          "triangles": 24236
+        },
+        {
+          "lod": 1,
+          "path": "/models/tree-fern/v1/lod1.glb",
+          "bytes": 582140,
+          "sha256": "2c4870d9aca131b8113946b7a51c43dd42577fda26972a5c72d74260d404b2bb",
+          "triangles": 7456
+        },
+        {
+          "lod": 2,
+          "path": "/models/tree-fern/v1/lod2.glb",
+          "bytes": 179992,
+          "sha256": "481c613f123519550541bfcb55b224b22da84f19cac3960a9c776de21fee0cb4",
+          "triangles": 1590
+        }
+      ]
+    }
+  ]
+}

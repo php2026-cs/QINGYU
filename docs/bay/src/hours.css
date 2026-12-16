@@ -1,0 +1,21 @@
+.bay-hours{position:absolute;z-index:3;display:none;align-items:center;padding:4px;gap:2px;border:1px solid #fff8;border-radius:40px;box-shadow:0 5px 20px #2c243229;background:#234049c9;backdrop-filter:blur(16px);color:#fffdf6;right:var(--edge);bottom:max(27px,4.2vh);pointer-events:auto;user-select:none}
+#home .bay-hours,#focus-view .bay-hours{display:flex}
+.bay-hours button{display:flex;gap:6px;align-items:center;justify-content:center;border:0;border-radius:40px;padding:0 13px;height:36px;font-size:14px;white-space:nowrap;color:inherit;background:none;font-weight:500;transition:background .24s,color .24s}
+.bay-hours svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.bay-hours button:hover{background:#ffffff1f}
+.bay-hours button[aria-pressed=true]{background:#fff5d8;color:#914413;font-weight:650}
+.bay-hours[data-phase=dusk]{background:#642c43ce}
+.bay-hours[data-phase=dusk] [aria-pressed=true]{background:#ffd4a3;color:#813526}
+.bay-hours[data-phase=night]{background:#111d3acc}
+.bay-hours[data-phase=night] [aria-pressed=true]{background:#d6e5ff;color:#2a4777}
+.bay-hours button:focus-visible{outline:2px solid #ffe694;outline-offset:-2px}
+@media(max-width:950px) and (min-aspect-ratio:1/1){
+ #home .bay-hours{bottom:88px}
+ .bay-hours button{font-size:13px;padding:0 10px;height:33px}
+}
+@media(max-aspect-ratio:1/1),(max-width:640px){
+ .bay-hours{right:auto;left:50%;transform:translateX(-50%);bottom:calc(4vh + 66px)}
+ #home .bay-hours{bottom:137px}
+ .bay-hours button{height:33px;font-size:13px;padding:0 11px}
+}
+@media(max-height:500px){#focus-view .bay-hours{bottom:70px}}

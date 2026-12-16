@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 230 180">
+<defs><linearGradient id="blue" x2=".8" y2="1"><stop offset="0.00" stop-color="#ffbc65" stop-opacity="1"/><stop offset="0.50" stop-color="#fa873d" stop-opacity="1"/><stop offset="1.00" stop-color="#d65321" stop-opacity="1"/></linearGradient>
+<linearGradient id="paper" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff" stop-opacity="1"/><stop offset="1.00" stop-color="#fff6e2" stop-opacity="1"/></linearGradient>
+<linearGradient id="wood" x2="1" y2="0"><stop offset="0.00" stop-color="#ffdf71" stop-opacity="1"/><stop offset="0.50" stop-color="#ffb735" stop-opacity="1"/><stop offset="1.00" stop-color="#f79335" stop-opacity="1"/></linearGradient>
+<path id="st" d="M0-15Q1 0 12 0Q1 1 0 15Q-1 1-12 0Q-1 0 0-15" fill="white"/></defs><ellipse cx="119" cy="157" rx="75" ry="10" fill="#c46b2f" opacity=".22"/>
+    <path d="M26 104Q27 41 81 48Q122-3 179 36Q237 65 197 129Q165 167 78 156Q23 156 26 104" fill="#ffcb82" opacity=".55"/>
+    <g transform="rotate(12 110 95)">
+      <rect x="61" y="29" width="106" height="127" rx="15" fill="#c15420"/>
+      <rect x="56" y="22" width="108" height="129" rx="15" fill="url(#blue)"/>
+      <rect x="66" y="33" width="88" height="106" rx="8" fill="url(#paper)"/>
+      <path d="M81 29q1-7 10-7h8a11 11 0 0 1 22 0h9q9 0 9 7v12H81Z" fill="#933e25"/>
+      <circle cx="110" cy="21" r="4" fill="#ffdec4"/>
+      <path d="M88 66C67 53 88 43 88 55C92 42 109 56 88 66Z" fill="#ef5047"/>
+      <path d="M106 58h31M84 81h50M84 97h38M84 113h24" stroke="#ffc584" stroke-width="6" stroke-linecap="round"/>
+      <path d="M105 134l4-13 5 3v14l-5-4-7 5Z" fill="#fc9471"/>
+    </g>
+    <g transform="translate(178 57) rotate(36)">
+      <rect x="-10" y="0" width="20" height="91" rx="6" fill="url(#wood)"/><path d="M-10 85h20L0 106Z" fill="#fff4da"/><path d="M-4 98h8l-4 9Z" fill="#913721"/>
+      <rect x="-10" y="1" width="20" height="15" rx="6" fill="#ff8b75"/><path d="M-11 15h22" stroke="white" stroke-width="7"/>
+    </g><use xlink:href="#st" transform="translate(42.0 57.0) rotate(0) scale(1.00)"/><use xlink:href="#st" transform="translate(192.0 127.0) rotate(0) scale(0.70)"/><use xlink:href="#st" transform="translate(182.0 33.0) rotate(0) scale(0.55)"/></svg>

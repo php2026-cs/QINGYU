@@ -1,0 +1,65 @@
+/* ===== 附近资源推荐 ===== */
+.nearby-card{margin-top:16px;padding:18px;border-radius:var(--radius);background:var(--paper);border:1px solid var(--line)}
+.nearby-card h2{margin:6px 0 8px;font-size:16px}
+.nearby-hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+.nearby-result{margin-top:12px}
+.nearby-hotline{padding:8px 12px;border-radius:10px;background:var(--sage-pale);font-size:13px;margin-bottom:10px}
+.nearby-hotline a{font-weight:700;color:var(--sage-dark);text-decoration:none}
+.nearby-note{font-size:12px;color:var(--muted);margin:0 0 8px}
+.nearby-group{margin-top:10px}
+.nearby-group h3{font-size:13px;margin:0 0 6px;color:var(--sage-dark)}
+.nearby-group ul{list-style:none;padding:0;margin:0}
+.nearby-group li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.5}
+.nearby-group li b{display:block;font-weight:600}
+.nearby-meta{color:var(--muted);font-size:11.5px}
+.nearby-group li a{display:block;color:inherit;text-decoration:none}
+.nearby-group li a:hover b{color:var(--sage-dark)}
+.nearby-rating{display:inline-block;margin-right:6px;font-size:11px;color:#C08A3E}
+.nearby-cost{font-size:11px;color:var(--muted)}
+.nearby-empty{font-size:12px;color:var(--muted)}
+
+/* ===== 猜你喜欢：类别按钮 ===== */
+.nearby-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.nearby-cat{padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font-size:12.5px;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .15s ease;text-align:center}
+.nearby-cat:hover{background:var(--sage-pale);border-color:var(--sage);transform:translateY(-1px)}
+.nearby-cat:active{transform:scale(.97)}
+.route-map{margin:10px 0 6px}
+.route-map svg{box-shadow:0 6px 18px rgba(120,140,110,.12)}
+
+/* ===== 天气出行建议条 ===== */
+.nearby-weather{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,#fff1dc,#ffeed7);font-size:12.5px;margin-bottom:10px}
+.nw-icon{font-size:20px}
+.nw-main{font-weight:700;color:#814325;white-space:nowrap}
+.nw-advice{color:var(--muted);font-size:11.5px}
+
+/* ===== POI 详情弹窗 ===== */
+.poi-modal-mask{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(30,40,30,.5)}
+.poi-modal-card{position:relative;width:min(720px,96%);max-height:92vh;overflow-y:auto;padding:0 0 20px;border-radius:24px;background:var(--paper);box-shadow:0 30px 70px rgba(30,50,30,.3)}
+.poi-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:none;border-radius:50%;background:rgba(255,255,255,.88);color:#936143;font-size:20px;line-height:1;cursor:pointer;z-index:2}
+.poi-photos{display:flex;gap:6px;overflow-x:auto;padding:14px 14px 0}
+.poi-photos img{width:150px;height:100px;object-fit:cover;border-radius:14px;flex:0 0 auto}
+.poi-noimg{width:100%;height:120px;display:flex;align-items:center;justify-content:center;font-size:40px;background:linear-gradient(135deg,#EAF0E4,#F7F3E8);border-radius:16px 16px 0 0}
+.poi-modal-card h2{margin:14px 18px 6px;font-size:20px}
+.poi-meta{margin:0 18px;font-size:13px;color:#C08A3E;font-weight:600}
+.poi-addr{margin:6px 18px 0;font-size:12.5px;color:var(--muted)}
+.poi-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 18px 0}
+.poi-btn{flex:1 1 auto;min-width:140px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font-size:13px;text-align:center;text-decoration:none;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.poi-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(120,140,110,.18)}
+.poi-primary{background:var(--sage);color:#fff;border-color:var(--sage);font-weight:700}
+
+/* ===== 放松路线网格 ===== */
+.route-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.route-card{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper);transition:transform .15s ease,box-shadow .15s ease}
+.route-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(120,140,110,.18)}
+.route-card-map svg{display:block;width:100%;border-radius:0}
+.route-card-title{padding:8px 10px;font-size:12px;line-height:1.5}
+.route-card-title b{display:block;font-size:12.5px;margin-bottom:2px;color:var(--sage-dark)}
+.route-card-title span{color:var(--muted);font-size:11px}
+
+/* ===== 定位授权弹窗 ===== */
+.geo-modal-mask{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(30,40,30,.45)}
+.geo-modal-card{width:min(440px,100%);padding:26px 24px 20px;border-radius:20px;background:var(--paper);box-shadow:0 24px 60px rgba(30,50,30,.25)}
+.geo-modal-card h2{margin:0 0 10px;font-size:18px}
+.geo-modal-card p{margin:0 0 8px;font-size:13px;line-height:1.6;color:var(--ink)}
+.geo-modal-note{color:var(--muted)!important;font-size:12px!important}
+.geo-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}

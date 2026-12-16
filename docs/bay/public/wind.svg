@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 230 180">
+<defs><path id="st" d="M0-15Q1 0 12 0Q1 1 0 15Q-1 1-12 0Q-1 0 0-15" fill="white"/><linearGradient id="a" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffef" stop-opacity="1"/><stop offset="1.00" stop-color="#ffefaf" stop-opacity="1"/></linearGradient>
+<linearGradient id="b" x2="0" y2="1"><stop offset="0.00" stop-color="#d4e17a" stop-opacity="1"/><stop offset="1.00" stop-color="#80a24b" stop-opacity="1"/></linearGradient>
+<linearGradient id="c" x2="0" y2="1"><stop offset="0.00" stop-color="#ffe688" stop-opacity="1"/><stop offset="1.00" stop-color="#c1bb47" stop-opacity="1"/></linearGradient>
+</defs><ellipse cx="116" cy="149" rx="82" ry="10" fill="#b3ab48" opacity=".25"/>
+    <circle cx="119" cy="90" r="72" fill="#f1cf68" opacity=".34"/><circle cx="119" cy="90" r="60" fill="#fffaca" opacity=".7"/>
+    <path d="M117 147Q100 98 48 91Q48 151 117 147M117 147Q142 96 203 92Q180 154 117 147" fill="#758c36"/>
+    <path d="M117 143Q66 134 77 49Q129 85 117 143M117 143Q166 146 166 50Q117 84 117 143" fill="url(#c)"/>
+    <path d="M117 145Q63 96 117 27Q171 93 117 145" fill="url(#a)"/>
+    <path d="M117 146Q71 151 46 72Q108 75 117 146M117 146Q166 159 192 71Q135 74 117 146" fill="url(#b)"/>
+    <path d="M117 146Q109 100 117 60Q126 98 117 146" fill="white"/>
+    <path d="M49 128Q107 164 191 131" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><use xlink:href="#st" transform="translate(58.0 40.0) rotate(0) scale(1.00)"/><use xlink:href="#st" transform="translate(192.0 61.0) rotate(0) scale(0.63)"/><use xlink:href="#st" transform="translate(171.0 104.0) rotate(0) scale(0.74)"/></svg>

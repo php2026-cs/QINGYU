@@ -1,0 +1,175 @@
+/* The coast uses the same coordinates as the 1600 × 600 landscape. */
+.hero {--drift:0px;--lift:0px}
+.coast {overflow:hidden}
+.air,.petals,.tide {position:absolute;inset:0}
+.sun-halo {position:absolute;left:61.25%;top:34.67%;translate:-50% -50%;width:38%;aspect-ratio:1;background:radial-gradient(circle,#fffde0 11%,#fff39c9c 36%,transparent 68%);opacity:0;scale:.56;transition:opacity .55s,scale .7s}
+.hero:has(#weather .mood:nth-child(-n+2):is(:hover,:focus-visible)) .sun-halo {opacity:.95;scale:1}
+.hero:has(#weather .mood:nth-child(3):is(:hover,:focus-visible)) .air {transform:translate(3%, -2%)}
+.sunshower {position:absolute;inset:0;container-type:size;opacity:0;transition:opacity .45s;mask-image:linear-gradient(to right,transparent 42%,black 58%);background:linear-gradient(#ac628672,transparent 86%)}
+.sunshower i {position:absolute;top:-8%;width:2px;height:4%;border-radius:50%;background:linear-gradient(transparent,#fffefa);animation:drizzle 1.7s linear infinite;animation-play-state:paused}
+.hero:has(#weather .mood:nth-child(n+4):is(:hover,:focus-visible)) .sunshower {opacity:.92}
+.hero:has(#weather .mood:nth-child(n+4):is(:hover,:focus-visible)) .sunshower i {animation-play-state:running}
+.hero:has(#weather .mood:nth-child(5):is(:hover,:focus-visible)) .sunshower {--wind:-13cqw;--angle:18deg}
+@keyframes drizzle {from{opacity:0;transform:rotate(var(--angle,7deg))}20%,70%{opacity:1}to{opacity:0;transform:translate(var(--wind,-5cqw),108cqh) rotate(var(--angle,7deg))}}
+@media (hover:none) {
+  .hero:has(#weather .mood:not(:focus-visible):hover) :is(.sunshower,.sun-halo) {display:none}
+}
+.air {transform:translate(var(--drift),var(--lift));transition:transform .55s ease-out}
+.cloud {position:absolute;opacity:.88;animation:passing 15s ease-in-out infinite alternate}
+.cloud.high {left:64%;width:12%;top:11%;animation-delay:-3.5s}
+.cloud.low {left:47%;width:19%;top:38%;animation-duration:12s;animation-delay:-6s}
+.cloud.peach {left:84%;width:24%;top:10%;animation-duration:19s;animation-delay:-13s}
+@keyframes passing {from{transform:translateX(-27%)}to{transform:translateX(27%)}}
+.flock {position:absolute;left:50%;top:18%;width:11%;height:12%;animation:flight 10s ease-in-out infinite alternate -4s}
+.flock.far {left:84%;top:11%;width:10%;animation-delay:-8s;animation-duration:13s}
+.flock img {position:absolute;width:21%;top:30%;animation:flap 2.6s ease-in-out infinite;transform-origin:50% 70%}
+.flock img:nth-child(2) {left:32%;width:27%;top:2%;animation-delay:-1s}
+.flock img:nth-child(3) {left:67%;width:15%;top:45%;animation-delay:-.45s}
+@keyframes flap {0%,40%,100%{transform:rotate(7deg) scaleY(1)}20%{transform:rotate(-8deg) scaleY(.32)}65%{transform:rotate(-4deg) scaleY(.8)}}
+@keyframes flight {0%{transform:translate(-34%,36%) rotate(7deg)}45%{transform:translate(16%,-38%) rotate(-9deg)}100%{transform:translate(63%,20%) rotate(4deg)}}
+.boat {position:absolute;animation:sailing 9s ease-in-out infinite alternate -3s}
+.boat.near {left:58.5%;top:63%;width:9.4%}
+.boat.small {left:52%;top:60%;width:3.5%;animation-duration:12s;animation-delay:-9s;animation-direction:alternate-reverse}
+.boat img {display:block;width:100%;animation:rock 3.8s ease-in-out infinite;transform-origin:50% 73%}
+.boat.small img {animation-delay:-1s}
+.boat:before {content:"";position:absolute;bottom:19%;left:12%;height:11%;width:78%;border-radius:50%;border-bottom:2px solid #fffde4;animation:wake 2.2s infinite}
+@keyframes sailing {from{transform:translateX(-56%)}to{transform:translateX(54%)}}
+@keyframes rock {0%,100%{transform:translateY(-3%) rotate(-6deg)}45%{transform:translateY(5%) rotate(4deg)}}
+@keyframes wake {from{transform:scale(.6);opacity:1}to{transform:scale(1.9);opacity:0}}
+.tide {clip-path:polygon(40% 58.5%,68% 58.5%,66% 70%,88% 76%,72% 100%,40% 100%)}
+.tide i {position:absolute;display:block;background:linear-gradient(to right,transparent,#fffde2 20%,#fffddd 80%,transparent);border-radius:50%;box-shadow:0 0 6px #ffec9c;animation:foam 4s ease-in-out infinite}
+@keyframes foam {
+  0%{transform:translate(-45%,-2px) scaleX(.1);opacity:0}
+  35%{opacity:.95}
+  65%{transform:translate(30%,5px) scaleX(1.25);opacity:.8}
+  100%{transform:translate(64%,8px) scaleX(.3);opacity:0}
+}
+.petals i {position:absolute;top:-8%;width:var(--d);aspect-ratio:.63;background:linear-gradient(125deg,#fff3ba,#ffad53 60%,#f78039);border-radius:95% 15% 85% 20%;animation:breeze var(--t) linear infinite;filter:drop-shadow(1px 2px 3px #ec6a142e)}
+@keyframes breeze {
+  0%{transform:translate(0,0) rotate(-24deg);opacity:0}
+  14%{opacity:.85}
+  30%{transform:translate(-52px,145px) rotate(100deg) scaleX(.53)}
+  53%{transform:translate(-130px,283px) rotate(203deg)}
+  75%{transform:translate(-113px,402px) rotate(335deg) scaleX(.5);opacity:.68}
+  100%{transform:translate(-230px,620px) rotate(495deg);opacity:0}
+}
+.beacon,.cat {z-index:2}
+.beacon:after {content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(#ffffd8 3%,#fff5977a 32%,#ffdc5700 72%);animation:lamp 2.7s ease-in-out infinite}
+@keyframes lamp {0%,100%{opacity:.3;scale:.65}50%{opacity:1;scale:1.7}}
+.beacon[aria-pressed=true]:after {opacity:1;scale:1.5;animation:none}
+.beam:before {background:linear-gradient(to left,#fffbc9f7,#ffe38710)}
+.cat {position:absolute;bottom:1.5%;width:calc(var(--scene-width)*.108);right:calc(var(--scene-width)*.069);border-radius:48%;isolation:isolate;filter:drop-shadow(0 6px 6px #83310e2b)}
+.cat svg {display:block;width:100%;overflow:visible}
+.cat .tail {transform-origin:115px 159px;animation:tail 2.5s ease-in-out infinite alternate}
+.cat .kitten {transform-origin:96px 175px;animation:nap 3.2s ease-in-out infinite alternate}
+.cat-head {transform-origin:83px 100px;transition:transform .42s cubic-bezier(.2,1.55,.52,1)}
+.cat-face {transform-origin:78px 68px;transform:scaleX(.05) translateX(-90px);opacity:0;transition:opacity .15s,transform .32s}
+.cat:is(:hover,:focus-visible,.happy) .cat-head {transform:translateY(-5px) rotate(-9deg)}
+.cat:is(:hover,:focus-visible,.happy) .cat-face {transform:scaleX(1);opacity:1}
+.cat.happy .tail {animation-duration:.45s}
+@keyframes nap {to{transform:scale(.99,.969) rotate(1.2deg)}}
+@keyframes tail {from{transform:rotate(-14deg)}to{transform:rotate(5deg)}}
+.hero .today .ico {animation:shine 16s linear infinite}
+@keyframes shine {to{transform:rotate(360deg)}}
+.hero h1 em svg {transform-origin:left;animation:pencil .72s ease-out both}
+@keyframes pencil {from{transform:scaleX(.02)}}
+.hero-copy {animation:welcome .62s ease-out}
+@keyframes welcome {from{opacity:0;transform:translateY(13px)}}
+.mood {--hue:#ffa233;isolation:isolate}
+.mood:nth-child(2) {--hue:#ffb03d}
+.mood:nth-child(3) {--hue:#ed9475}
+.mood:nth-child(4) {--hue:#c98999}
+.mood:nth-child(5) {--hue:#b3788b}
+.mood:before {content:"";pointer-events:none;position:absolute;inset:-12% -20% 5%;z-index:-1;background:radial-gradient(ellipse,color-mix(in srgb,var(--hue) 45%,transparent),transparent 69%);border-radius:50%;opacity:0;scale:.6;transition:opacity .3s,scale .35s}
+.mood:is(:hover,:focus-visible):before {opacity:1;scale:1.16}
+.mood:is(:hover,:focus-visible) img {animation:hello .68s ease-out both}
+@keyframes hello {0%{transform:translateY(0) rotate(0)}32%{transform:translateY(-13px) rotate(-14deg) scale(1.18)}65%{transform:translateY(-6px) rotate(9deg) scale(1.12)}100%{transform:translateY(-7px) rotate(-4deg) scale(1.13)}}
+.primary-btn,.secondary-btn,.record-btn,.support-link,.phq-options label {position:relative;overflow:hidden;isolation:isolate}
+.primary-btn:before,.secondary-btn:before,.record-btn:before,.support-link:before {content:"";position:absolute;pointer-events:none;top:-40%;bottom:-40%;left:-52%;width:38%;transform:skewX(-22deg);background:linear-gradient(to right,transparent,#fff7,transparent)}
+:is(.primary-btn,.secondary-btn,.record-btn,.support-link):is(:hover,:focus-visible):before {animation:sweep .7s ease-out}
+@keyframes sweep {to{left:135%}}
+.experience {transition:transform .24s,box-shadow .32s}
+.experience:before {content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;background:radial-gradient(155px at var(--mx,50%) var(--my,50%),#fffdf3e6,transparent);opacity:0;transition:opacity .3s}
+.experience:hover:before {opacity:1}
+.experience img {pointer-events:none}
+.experience:hover img {transform:translate(var(--ix,0),var(--iy,0)) rotate(-6deg) scale(1.06)}
+.experience:is(:focus-visible,:hover) .go {background:var(--accent);color:#fff}
+.top-nav>*:hover:after {transform:translateX(-50%)}
+.brand:hover img {animation:hello .6s}
+.phq-item:has(input:checked) .phq-question {color:#9b421e}
+.phq-options label:has(input:checked) {animation:check-in .35s ease-out}
+@keyframes check-in {0%{scale:.95}55%{scale:1.025}}
+/* Keep the dialog itself untransformed so the fixed layer uses viewport coordinates. */
+dialog[open] {animation-name:soft-open}
+@keyframes soft-open {from{opacity:0;box-shadow:0 0 0 12px #fff1d96b}}
+.sun-dust {position:fixed;inset:0;z-index:500;overflow:hidden;pointer-events:none;user-select:none;contain:strict}
+.sun-cursor {position:absolute;left:0;top:0;width:118px;height:118px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#ffba4c42, #ffbc4a1f 36%,transparent 71%);opacity:0;transition:opacity .32s;will-change:transform}
+.sun-cursor.lit {opacity:1;transition:opacity .09s}
+.fx {position:absolute;pointer-events:none;translate:-50% -50%;will-change:transform,opacity}
+.fx.star {background:var(--tint,#fff5b1);clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);width:15px;height:18px}
+.fx.dot {background:var(--tint,#fff9d5);width:6px;height:6px;border-radius:50%}
+.fx.wave {width:88px;height:24px;border:2px solid #fffbe4;border-radius:50%;box-shadow:0 1px 5px #e982354d,inset 0 1px 4px #fff7c2}
+.fx.flash {width:86px;height:86px;background:radial-gradient(#fff4b7ad,#ffce5d55 40%,transparent 70%)}
+.fx.heart {width:23px;height:23px;fill:#ee5234;filter:drop-shadow(0 2px 2px #fff3cf)}
+.fx.rain {width:5px;height:13px;border-radius:7px;background:#b67b95}
+@media (hover:hover) {
+  .info-symbol,.result-flower,.card-orb,.care-icon {transition:rotate .35s,scale .35s}
+  .info-list>div:hover .info-symbol,.result-heading:hover .result-flower,.flow-card:hover .card-orb,.care-card:hover .care-icon {rotate:-8deg;scale:1.09}
+  :is(.support-options article,.result-grid article,.interview-right,.interview-question,.camera-live,.risk-scale):hover {box-shadow:0 10px 32px #e28a2920,inset 0 0 0 1px #f5ae5645}
+  :is(.support-options article,.result-grid article,.interview-right,.interview-question,.camera-live,.risk-scale) {transition:box-shadow .32s}
+  :is(.phq-options label,.modality-tab,#month-days button:enabled):hover {box-shadow:0 4px 14px #df772c2b,inset 0 0 0 1px #f3a14755}
+  textarea:hover {border-color:#ef975c;box-shadow:0 0 12px #ffb15e33}
+  .hero:has(.beacon:hover) .beam {opacity:1}
+  .experience:hover {transform:perspective(700px) translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:0 16px 32px #a640141f}
+}
+@media(max-width:945px) {
+  .boat.near {top:68%;left:62%;width:8%}
+  .boat.small {display:none}
+  .cat {width:calc(var(--scene-width)*.123);right:calc(var(--scene-width)*.043)}
+}
+@media(max-width:700px) {
+  .cat {width:20%;right:7%;bottom:3px}
+  .boat.near {top:65%;left:57%;width:9.4%}
+  .boat.small {display:block}
+  .petals i {animation-duration:calc(var(--t)*1.7)}
+  .fx.wave {width:62px;height:16px}
+}
+/* The shoreline shares the deck and footer rows. Its soft top edge overlaps
+   the illustration so it follows the content height at every breakpoint. */
+#home.active {display:grid;grid-template-columns:100%;grid-template-rows:auto 1fr auto;min-height:calc(100svh - 66px);isolation:isolate;overflow:clip;background:#fff1d5}
+#home .deck {grid-area:2/1;align-self:center;position:relative}
+#home .footer {grid-area:3/1;position:relative;color:#71452d;border-color:#af642633}
+.strand {pointer-events:none;grid-area:2/1/4;position:relative;margin-top:-90px;mask-image:linear-gradient(transparent,#000 90px);background:linear-gradient(110deg,#fff5e2 3%,#fff0daba 21%,transparent 64%),url(../public/strand.svg) center top/100% 100% no-repeat}
+.surf {position:absolute;top:17%;width:100%;height:24%}
+.surf:before,.surf:after {content:"";position:absolute;inset:0 -10%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0 31 Q130 71 290 32 T620 39 T900 35 T1200 18' fill='none' stroke='%23fff9dc' stroke-width='4'/%3E%3Cpath d='M0 38 Q130 78 290 39 T620 46 T900 42 T1200 25' fill='none' stroke='%23fffef3' stroke-width='2' stroke-dasharray='38 9 7 22'/%3E%3C/svg%3E") center/100% 100%;animation:shore-break 7s ease-in-out infinite}
+.surf:after {animation-delay:-3.5s}
+@keyframes shore-break {0%{transform:translate(-4%,-28%);opacity:0}40%{opacity:.92}100%{transform:translate(6%,36%);opacity:0}}
+.history {background:#fffaf0db;border:1px solid #fff6df;padding:7px 14px;border-radius:22px;box-shadow:0 4px 16px #9d441016}
+#how .experience {border:1.5px solid #fff9ed;box-shadow:0 11px 24px #ac52161a,inset 0 1px 0 #fffc}
+#how .assess {background:linear-gradient(115deg,#fffbf2f5,#ffdea0e8)}
+#how .relax {background:linear-gradient(115deg,#fffdeff2,#e8ecb7ed)}
+#how .bubbles {background:linear-gradient(115deg,#fff6f2f5,#ffd6cfed)}
+#how .experience:hover {box-shadow:0 16px 30px #a544162e}
+.flowers {position:absolute;bottom:13%;width:10%;height:54%;transform-origin:50% 100%;background:url(../public/daisies.svg) center bottom/contain no-repeat;animation:sway 4s ease-in-out infinite alternate}
+.flowers.left {left:-2%}
+.flowers.right {right:-2%;bottom:18%;scale:-1 1;animation-delay:-2.5s}
+@keyframes sway {from{rotate:-3deg}to{rotate:5deg}}
+.fireflies i {position:absolute;width:7px;height:7px;border-radius:50%;background:#ffffe7;box-shadow:0 0 4px 2px #fff4a6,0 0 11px 6px #ffb94182;animation:float-light 4s ease-in-out infinite both}
+@keyframes float-light {0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:translate(15px,-24px)}100%{opacity:0;transform:translate(-8px,-68px) scale(.4)}}
+@media(min-width:946px) {
+  #home.active {min-height:calc(100svh - 80px)}
+  .hero-wrap {min-height:max(495px, min(42vw,70svh),min(58vw,100svh - 440px))}
+}
+@media(max-width:700px) {
+  .strand {margin-top:-52px;mask-image:linear-gradient(transparent,#000 52px)}
+  .surf {top:6%;height:14%}
+  .history {font-size:12px;padding:6px 8px;gap:2px}
+  .flowers {width:23%;bottom:12%}
+  .flowers.left {left:-7%}
+  .flowers.right {right:-4%;bottom:2%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .fireflies {display:none}
+  .sun-dust,.petals,.tide,.sunshower {display:none}
+  .mood:is(:hover,:focus-visible) img {transform:none}
+}

@@ -1,0 +1,61 @@
+﻿/* A shared light treatment for the assessment journey. */
+.flow-page :is(.flow-card,.interview-question,.interview-right,.progress-card,.result-grid article) {
+  border: 1px solid rgba(255,255,255,.82);
+  box-shadow: 0 18px 46px rgba(132,75,48,.12), 0 3px 10px rgba(170,111,65,.07), inset 0 1px rgba(255,255,255,.9);
+}
+.flow-page .flow-progress {box-shadow:0 5px 18px #a9703d14, inset 0 1px #fff9;}
+.flow-page .progress-track {overflow:hidden; background:#efd7bd;}
+.flow-page .progress-track i {background:linear-gradient(90deg,#f4ac64,#f2794b,#ffc46f); background-size:200% 100%; animation:journey-light 7s ease-in-out infinite alternate;}
+#questionnaire:not(.overview) .phq-options label {position:relative; overflow:hidden; isolation:isolate;}
+#questionnaire:not(.overview) .phq-options label::before {content:''; position:absolute; inset:-50%; z-index:-1; pointer-events:none; background:radial-gradient(circle at center,#fff9d6bb,transparent 57%); opacity:0; transform:scale(.5); transition:opacity .35s,transform .5s;}
+#questionnaire:not(.overview) .phq-options label:has(:checked)::before {opacity:1;transform:scale(1);}
+.flow-page :is(.primary-btn,.secondary-btn,.quiet-btn) {transition:transform .25s ease,box-shadow .25s ease,background-color .25s ease;}
+@media (hover:hover) {
+  .flow-page :is(.primary-btn,.secondary-btn):hover {transform:translateY(-2px); box-shadow:0 9px 22px #db8a4050;}
+  .result-grid article {transition:box-shadow .35s ease,transform .35s ease;}
+  .result-grid article:hover {transform:translateY(-3px); box-shadow:0 19px 40px #ad724332;}
+}
+.flow-page :is(.primary-btn,.secondary-btn,.quiet-btn):active {transform:translateY(1px) scale(.985);}
+#interview .interview-question {background:radial-gradient(ellipse at 92% 6%,#ffedcf 0,transparent 46%),linear-gradient(145deg,#fffdf7,#fff8e9);}
+.result-heading {background:linear-gradient(120deg,#fffaf0,#fff1d9 57%,#fff8ed);}
+/* Light follows the active response area while the reading surface stays still. */
+#interview .interview-right {transition:border-color .35s,box-shadow .35s;}
+#interview .interview-right:focus-within {border-color:#f4bd7c;box-shadow:0 18px 48px #a85b2829,0 0 0 4px #ffdfb536,inset 0 1px #fff;}
+#reflection {transition:border-color .3s,box-shadow .3s;}
+#reflection:focus {border-color:#dc9857;box-shadow:0 0 0 4px #ffd6a13d,inset 0 2px 10px #b9792710;}
+#interview .interview-question::after {content:'';position:absolute;left:24px;right:24px;top:0;height:2px;pointer-events:none;transform-origin:left;background:linear-gradient(90deg,transparent,#f8b54f,#f7d8aa,transparent);}
+#interview .interview-question[aria-busy=false]::after {animation:question-light .85s ease-out both;}
+#questionnaire .phq-options label:has(:checked) .frequency i {animation-delay:calc(var(--bar,0)*55ms);}
+.frequency i:nth-child(2) {--bar:1;}
+.frequency i:nth-child(3) {--bar:2;}
+.frequency i:nth-child(4) {--bar:3;}
+/* Three small lights circle the waiting orb, then settle when it is ready. */
+.progress-card .breath-mark {position:relative;}
+.breath-mark > :is(span,i,b) {position:absolute;inset:-14px;border-radius:50%;pointer-events:none;animation:waiting-lights 8s linear infinite;}
+.breath-mark > :is(span,i,b)::before {content:'';position:absolute;left:50%;top:0;width:5px;height:5px;border-radius:50%;background:#fffce6;box-shadow:0 0 8px 2px #ffd17abd;}
+.breath-mark > i {inset:-23px;animation-duration:11s;animation-direction:reverse;animation-delay:-4s;}
+.breath-mark > i::before {width:4px;height:4px;background:#f7bd6c;}
+.breath-mark > b {inset:-9px;animation-duration:6s;animation-delay:-3s;}
+.breath-mark > b::before {width:3px;height:3px;}
+[data-phase=ready] .breath-mark > :is(span,i,b) {display:none;}
+[data-phase=ready] .pause-actions button:not([hidden]) {animation:answer-arrive .5s ease-out both;}
+#result.active .result-grid > .sample-card {animation:answer-arrive .6s ease-out both;}
+#result.active .result-side > article {animation:answer-arrive .6s ease-out both;}
+#result .result-side > article:nth-child(1) {animation-delay:.08s;}
+#result .result-side > article:nth-child(2) {animation-delay:.16s;}
+#result .result-side > article:nth-child(3) {animation-delay:.24s;}
+#result .result-side > article:nth-child(4) {animation-delay:.32s;}
+@keyframes waiting-lights {to{transform:rotate(360deg);}}
+@keyframes question-light {from{opacity:0;transform:scaleX(.1);}35%{opacity:1;}to{opacity:.6;transform:scaleX(1);}}
+@keyframes answer-arrive {from{opacity:0;translate:0 12px;}to{opacity:1;translate:0 0;}}
+@keyframes journey-light {from{background-position:0 0}to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce) {
+  .flow-page .progress-track i {animation:none;}
+  .flow-page :is(.primary-btn,.secondary-btn,.quiet-btn),.result-grid article,#questionnaire .phq-options label::before {transition:none;}
+  .flow-page :is(.primary-btn,.secondary-btn,.quiet-btn):active,.result-grid article:hover {transform:none;}
+  #interview .interview-right,#reflection {transition:none;}
+  .breath-mark > :is(span,i,b) {display:none;}
+  #interview .interview-question[aria-busy=false]::after,
+  [data-phase=ready] .pause-actions button:not([hidden]),
+  #result.active .result-grid > .sample-card,#result.active .result-side > article {animation:none;}
+}
