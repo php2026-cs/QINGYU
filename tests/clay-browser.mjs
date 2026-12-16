@@ -10,7 +10,9 @@ await page.goto(process.env.CLAY_URL||'http://127.0.0.1:8765/clay/',{waitUntil:'
 await page.waitForSelector('#tags button',{timeout:60000});
 await page.evaluate(()=>{document.querySelector('#tags button').click()});
 if(!await page.locator('#whale-key').count()){await page.keyboard.press('KeyE');}
-await page.locator('details summary').first().click();
+await page.locator('#clay-ai-settings').waitFor({state:'visible'});
+await page.locator('#clay-ai-settings').click();
+await page.locator('#whale-key').waitFor({state:'visible'});
 await page.locator('#whale-key').fill('mock-test-key');
 await page.locator('#whale-save').click();
 await page.locator('#q').fill('制作企鹅');
