@@ -24,7 +24,7 @@ await page.locator('#q').fill('制作企鹅');
 await page.locator('#send').click();
 await page.locator('#use').waitFor({state:'visible',timeout:120000});
 assert(requests.length>=2,'generation and review requests');
-assert(requests.some(r=>Array.isArray(r.messages.at(-1).content)&&r.messages.at(-1).content.filter(x=>x.type==='image_url'&&x.image_url.url.startsWith('data:image/jpeg')).length===2),'overview and close-up sent together');
+assert(requests.some(r=>Array.isArray(r.messages.at(-1).content)&&r.messages.at(-1).content.filter(x=>x.type==='image_url'&&x.image_url.url.startsWith('data:image/')).length===3),'overview, close-up and segmentation sent together');
 await page.locator('#use').click();
 await page.waitForTimeout(2000);
 await page.screenshot({path:'clay-browser-'+viewport.width+'.png'});
