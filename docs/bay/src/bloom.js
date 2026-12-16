@@ -371,7 +371,7 @@
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
     landscape=window.createCoast(request);
     const scene=landscape.scene;
-    walk=window.pierWalk({atlas,canvas,focusView,request,reset,origin,reduced,scene,
+    walk=window.pierWalk({atlas,canvas,focusView,request,reset,origin,reduced,scene,heading:()=>yaw,
       place:id=>landscape.islands.find(o=>o.id===id)||scene.userData.exploreSlots.find(o=>o.id===id)?.spot,
       look:(a,b,z)=>{targetX=a+Math.round((yaw-a)/(PI*2))*PI*2;targetY=b;targetZ=z;spin=0;clearHover();request()}
     });
