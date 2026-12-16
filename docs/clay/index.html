@@ -7,9 +7,26 @@
       content="width=device-width,initial-scale=1,maximum-scale=1"
     />
     <title>梦屿 · 造物小屋</title>
-    <script type="module" crossorigin src="./assets/index-oRlRMaxT.js?v=clayai14"></script>
+    <script type="module" crossorigin src="./assets/index-oRlRMaxT.js?v=claychat15"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-gKCyEdPj.css">
-  </head>
+  <style>
+#panel.whale-chat{box-sizing:border-box;width:min(540px,94vw);max-height:86dvh;padding:18px;overflow:auto}
+.whale-chat [hidden]{display:none!important}
+.whale-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:12px}
+.whale-toolbar button{font-size:13px;padding:7px 12px}
+#whale-conversation{display:flex;flex-direction:column;min-height:0}
+.whale-chat #chat{max-height:42dvh;overflow-y:auto;overscroll-behavior:contain}
+.whale-chat #ask{display:flex;flex-wrap:nowrap;position:sticky;bottom:0;background:#fcf5ea;padding:8px 0;margin-bottom:0}
+.whale-chat #q{min-width:0;font-size:16px}
+.whale-chat #send{flex:none}
+.whale-field{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap;font-size:14px}
+.whale-field input:not([type=checkbox]){width:100%;box-sizing:border-box;font-size:16px}
+.whale-upload{display:inline-flex;align-items:center;cursor:pointer;border:1px solid #e4d9cb;border-radius:20px;padding:7px 12px;font-size:13px}
+.whale-upload input{position:absolute;width:1px!important;height:1px;opacity:0}
+.whale-chat #whale-image-status,.whale-privacy{font-size:11px;margin:5px 0;color:#795569}
+.whale-chat #whale-config-back{width:100%;margin-top:12px}
+@media(max-width:700px){#panel.whale-chat{width:calc(100vw - 20px);max-height:85dvh;padding:14px;border-radius:22px}.whale-chat #chat{max-height:38dvh}.whale-chat #ideas button,.whale-chat #demo button{font-size:12px;padding:6px 9px}}
+</style></head>
   <body>
     <header>
       <b>梦屿　·　造物小屋</b><small id="avatarState">大肥鱼正在赶来…</small>
@@ -19,7 +36,7 @@
       <button id="map">岛图</button><button id="light">晨曦</button
       ><button id="audio">声音</button><button id="clay-track" style="display:inline-block;white-space:nowrap;pointer-events:auto">曲目：潮汐</button>
     </nav>
-    <button id="clay-ai-settings" type="button" aria-label="打开 DeepSeek AI 接入设置" style="position:fixed!important;z-index:30!important;right:18px;top:76px;padding:11px 17px;border-radius:24px;background:#396b79;color:#fff9e9;border:1px solid #89a6a1;box-shadow:0 4px 18px #44345635;pointer-events:auto;display:block">DeepSeek · AI 接入</button>
+    
     <div id="tags"></div>
     <footer>
       <div id="mission"></div>
