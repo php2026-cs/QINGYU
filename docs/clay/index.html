@@ -30,5 +30,17 @@
     <button id="jump">跳</button>
     <dialog id="panel"></dialog>
     <div id="veil"></div>
+    <script type="module">
+      const panel = document.querySelector('#panel');
+      new MutationObserver(() => {
+        if (!panel.querySelector('h2')?.textContent.includes('鲸尾小屋') || panel.querySelector('#dream-portal')) return;
+        const portal = document.createElement('a');
+        portal.id = 'dream-portal';
+        portal.href = './dream/';
+        portal.textContent = '✦ 推开鲸尾小屋的秘密门 · 进入无尽梦境';
+        portal.style.cssText = 'display:block;margin:16px 0;padding:16px;border-radius:16px;background:linear-gradient(135deg,#334b72,#71618d);color:#fff4dc;text-decoration:none;text-align:center;font-weight:bold';
+        panel.querySelector('h2').after(portal);
+      }).observe(panel,{childList:true,subtree:true});
+    </script>
   </body>
 </html>
