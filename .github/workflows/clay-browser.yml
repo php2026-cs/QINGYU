@@ -6,6 +6,9 @@ on:
       - 'tests/clay-browser.mjs'
       - '.github/workflows/clay-browser.yml'
   workflow_dispatch:
+concurrency:
+  group: clay-browser-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -15,13 +18,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Fast syntax and geometry regression
+        run: |
+          cp docs/clay/assets/index-oRlRMaxT.js /tmp/clay-check.mjs
+          node --check /tmp/clay-check.mjs
+          node --check tests/clay-browser.mjs
+          node tests/clay-ai.test.mjs
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8765 --directory docs > /tmp/clay-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/clay/ >/dev/null && break; sleep 1; done
           node tests/clay-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: clay-browser-screenshot
-          path: clay-browser.png
+          path: |
+            clay-browser-*.png
+            clay-final-*.png
+            clay-trace-*.zip
