@@ -15,7 +15,7 @@ size()
 addEventListener('resize', size)
 
 const load = document.querySelector('#load')
-load.textContent = '梦屿 · 正在构建场景'
+load.textContent = '梦屿 · 正在构建场景' // Build status is also reported if WebGL initialization fails
 const extras = scene.children.filter(
   (o) => o.isGroup && !parts.some((p) => p.o === o) && o !== landscape,
 )
