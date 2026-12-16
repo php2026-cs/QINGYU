@@ -1,0 +1,51 @@
+name: Build Dream homepage
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'main.js'
+      - 'index.html'
+      - 'scene/**'
+      - 'objects/**'
+      - 'interaction/**'
+      - 'ui/**'
+      - 'audio/**'
+      - 'config/**'
+      - 'vite.config.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/build-dream.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build homepage into docs/
+        run: npm run build
+      - name: Commit generated homepage
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/index.html docs/assets/
+          if git diff --cached --quiet; then
+            echo "Generated homepage is already up to date."
+          else
+            git commit -m "Build Dream homepage [skip ci]"
+            git push origin HEAD:main
+          fi
