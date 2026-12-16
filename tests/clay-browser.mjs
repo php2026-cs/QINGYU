@@ -8,7 +8,7 @@ await page.context().tracing.start({screenshots:true,snapshots:true});
 try{
 const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));
 const parts=[[0,0,0,.4,.45,.35,'#222222'],[0,.29,0,.29,.29,.28,'#222222'],[0,-.12,.22,.24,.28,.14,'#ffffff'],[-.11,.32,.22,.06,.06,.07,'#ffffff'],[.11,.32,.22,.06,.06,.07,'#ffffff'],[0,.22,.25,.08,.06,.09,'#ff9900']];
-await page.route('https://api.deepseek.com/**',async route=>{if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'}});const body=route.request().postDataJSON();requests.push(body);const q=body.messages.at(-1).content;const result=Array.isArray(q)&&q.some(x=>x.type==='image_url')?{reply:'多视角审查完成',parts:null}:{reply:'企鹅',name:'测试企鹅',parts,strokes:[]};await route.fulfill({json:{choices:[{message:{content:JSON.stringify(result)}}]},headers:{'access-control-allow-origin':'*'}})});
+await page.route('https://api.deepseek.com/**',async route=>{if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST,OPTIONS'}});const body=route.request().postDataJSON();requests.push(body);const q=body.messages.at(-1).content;const result=Array.isArray(q)&&q.some(x=>x.type==='image_url')?{reply:'多视角审查完成',parts:null,approved:true,scores:{identity:9,proportion:9,face:9,surface:9,color:9,allAngles:9}}:{reply:'企鹅',name:'测试企鹅',parts,strokes:[]};await route.fulfill({json:{choices:[{message:{content:JSON.stringify(result)}}]},headers:{'access-control-allow-origin':'*'}})});
 await page.goto(process.env.CLAY_URL||'http://127.0.0.1:8765/clay/',{waitUntil:'domcontentloaded'});
 await page.waitForSelector('#tags button',{timeout:60000});
 await page.evaluate(()=>{document.querySelector('#tags button').click()});
@@ -24,7 +24,7 @@ await page.locator('#q').fill('制作企鹅');
 await page.locator('#send').click();
 await page.locator('#use').waitFor({state:'visible',timeout:120000});
 assert(requests.length>=2,'generation and review requests');
-assert(requests.some(r=>Array.isArray(r.messages.at(-1).content)&&r.messages.at(-1).content.some(x=>x.type==='image_url'&&x.image_url.url.startsWith('data:image/jpeg'))),'rendered image sent');
+assert(requests.some(r=>Array.isArray(r.messages.at(-1).content)&&r.messages.at(-1).content.filter(x=>x.type==='image_url'&&x.image_url.url.startsWith('data:image/jpeg')).length===2),'overview and close-up sent together');
 await page.locator('#use').click();
 await page.waitForTimeout(2000);
 await page.screenshot({path:'clay-browser-'+viewport.width+'.png'});
