@@ -1,0 +1,332 @@
+import './style.css'
+import * as T from 'three'
+import { scene, cam, renderer, atmosphere, cycle } from './sky'
+import { names, spans, islands, islandAt, supported } from './terrain'
+import { hero, body, feet, arms, shadowFoot, breeze, cabinet } from './land'
+import { animateFish } from './whale'
+import { note, sound, mute, tone } from './sound'
+import { setupStudio } from './studio'
+const $ = (s) => document.querySelector(s),
+  panel = $('#panel'),
+  canvas = renderer.domElement
+let hintUntil = 0
+function tell(text) {
+  $('#hint').textContent = text
+  hintUntil = performance.now() + 3200
+}
+function dialog(title, html) {
+  panel.className = ''
+  panel.innerHTML =
+    '<button class="close" aria-label="关闭">×</button><h2>' +
+    title +
+    '</h2>' +
+    html
+  panel.querySelector('.close').onclick = () => panel.close()
+  if (!panel.open) panel.showModal()
+  clear()
+}
+const studio = setupStudio({ $, panel, dialog, tell, cabinet, note })
+const sites = [
+  ['大肥鱼', 0, -1.32, 2.46, studio.chat],
+  ['无限黏土', -3.45, 1.12, 1.91, studio.dig],
+  ['陶轮工坊', 3.45, 1.12, 1.92, studio.work],
+  ['陈列柜', 3.5, -3.5, 3.42, studio.gallery],
+  ['鲸尾小屋', -3.35, -3.6, 5.23, studio.home],
+]
+const p = hero.position,
+  vel = new T.Vector3(),
+  keys = new Set(),
+  stick = new T.Vector2(),
+  target = new T.Vector3()
+let yaw = 0,
+  pitch = 0.36,
+  radius = 9.35,
+  vy = 0,
+  ground = true,
+  respawn = 0,
+  joystick,
+  drag,
+  nearest,
+  t = 0
+const clamp = T.MathUtils.clamp
+function reset() {
+  p.set(0, 3.5, 2.52)
+  vy = 0
+  ground = false
+  vel.setScalar(0)
+  yaw = 0
+  pitch = 0.36
+  radius = 9.35
+  hero.rotation.y = Math.PI
+}
+function back() {
+  if (!respawn) {
+    respawn = 0.0001
+    note(1)
+  }
+}
+function jump() {
+  if (ground && !respawn) {
+    vy = 5.8
+    ground = false
+    note(3)
+  }
+}
+function use(site) {
+  if (!site || panel.open || respawn) return
+  if (Math.hypot(site[1] - p.x, site[2] - p.z) > 4.1) {
+    tell('再靠近一点，就能互动了')
+    return
+  }
+  sound()
+  note(2)
+  site[4]()
+}
+for (const s of sites) {
+  const tag = document.createElement('button')
+  tag.textContent = s[0]
+  tag.onclick = () => use(s)
+  $('#tags').append(tag)
+  s.push(tag)
+}
+function clear() {
+  keys.clear()
+  stick.set(0, 0)
+  drag = null
+  joystick = null
+  $('#stick i').style.transform = ''
+}
+addEventListener('blur', clear)
+addEventListener('keydown', (e) => {
+  if (panel.open) return
+  if (!e.repeat) {
+    sound()
+    if (e.code === 'Space') {
+      e.preventDefault()
+      jump()
+    }
+    if (e.code === 'KeyE') use(nearest)
+    if (e.code === 'KeyR') back()
+    if (e.code === 'KeyM') map()
+  }
+  keys.add(e.code)
+})
+addEventListener('keyup', (e) => keys.delete(e.code))
+canvas.onpointerdown = (e) => {
+  sound()
+  canvas.setPointerCapture(e.pointerId)
+  drag = e
+}
+canvas.onpointermove = (e) => {
+  if (drag?.pointerId !== e.pointerId) return
+  yaw -= (e.x - drag.x) * 0.006
+  pitch = clamp(pitch + (e.y - drag.y) * 0.005, 0.035, 1.28)
+  drag = e
+}
+canvas.onpointercancel = canvas.onpointerup = () => (drag = null)
+canvas.onwheel = (e) => (radius = clamp(radius + e.deltaY * 0.009, 3.1, 16))
+$('#act').onclick = () => (nearest ? use(nearest) : back())
+$('#jump').onpointerdown = jump
+const pad = $('#stick')
+pad.onpointerdown = (e) => {
+  sound()
+  joystick = e.pointerId
+  pad.setPointerCapture(joystick)
+  pad.onpointermove(e)
+}
+pad.onpointermove = (e) => {
+  if (e.pointerId !== joystick) return
+  const r = pad.getBoundingClientRect()
+  stick
+    .set(e.x - r.left - 44, e.y - r.top - 44)
+    .divideScalar(30)
+    .clampLength(0, 1)
+  $('#stick i').style.transform =
+    'translate(' + stick.x * 30 + 'px,' + stick.y * 30 + 'px)'
+}
+pad.onpointerup = pad.onpointercancel = clear
+$('#audio').onclick = () => ($('#audio').textContent = mute() ? '静音' : '声音')
+$('#light').onclick = () => {
+  const i = cycle()
+  tone(i === 2)
+  $('#light').textContent = ['晨曦', '黄昏', '蓝夜'][i]
+}
+$('#map').onclick = map
+function map() {
+  const X = (x) => 180 + x * 6,
+    Y = (z) => 170 + z * 6
+  dialog(
+    '七岛航图',
+    `<svg viewBox="0 0 360 330" width="100%">${spans.map(({ p, j }) => `<line x1="${X(p.x)}" y1="${Y(p.z)}" x2="${X(islands[j].x)}" y2="${Y(islands[j].z)}" stroke="#c3ae98" stroke-width="2"/>`).join('')}${islands.map(({ x, z, r }, i) => `<circle cx="${X(x)}" cy="${Y(z)}" r="${r * 6}" fill="#addece"/><text x="${X(x)}" y="${Y(z) + 5}" text-anchor="middle">${names[i]}</text>`).join('')}<circle cx="${X(p.x)}" cy="${Y(p.z)}" r="5" fill="#d05e51"/></svg>红点是你 · 每两岛之间都有路 <button id="return">回主岛</button>`,
+  )
+  $('#return').onclick = () => {
+    panel.close()
+    back()
+  }
+}
+const obstacles = [
+  [-3.35, -3.6, 2.24],
+  [3.5, -3.5, 1.52],
+  [3.45, 1.12, 1.08],
+  [-3.45, 1.12, 1.35],
+  [0, -1.32, 0.92],
+  [19.94, 10.41, 1.52],
+  [-17.57, -11.85, 1.52],
+  [18, -11.98, 0.99],
+]
+function move(dt) {
+  if (respawn) {
+    respawn += dt
+    if (respawn >= 0.45 && respawn - dt < 0.45) reset()
+    if (respawn > 1.21) respawn = 0
+  }
+  const axis = (a, b) => Number(keys.has(a) || keys.has(b))
+  const input = new T.Vector3(
+    stick.x + axis('KeyD', 'ArrowRight') - axis('KeyA', 'ArrowLeft'),
+    0,
+    stick.y + axis('KeyS', 'ArrowDown') - axis('KeyW', 'ArrowUp'),
+  ).clampLength(0, 1)
+  input
+    .applyAxisAngle(new T.Vector3(0, 1, 0), yaw)
+    .multiplyScalar(keys.has('ShiftLeft') ? 8 : 4.75)
+  if (respawn) input.setScalar(0)
+  vel.lerp(input, 1 - Math.exp(-dt * 13))
+  p.addScaledVector(vel, dt)
+  if (p.y > -0.2)
+    for (const [x, z, r] of obstacles) {
+      const dx = p.x - x,
+        dz = p.z - z,
+        d = Math.hypot(dx, dz)
+      if (d < r && d > 0.001) {
+        p.x = x + (dx * r) / d
+        p.z = z + (dz * r) / d
+      }
+    }
+  const prev = p.y
+  vy -= dt * 16
+  p.y += vy * dt
+  ground = prev >= 0 && p.y <= 0 && supported(p.x, p.z)
+  if (ground) {
+    p.y = vy = 0
+  }
+  if (p.y < -3) back()
+  const speed = Math.min(1, vel.length() / 4.75)
+  if (speed > 0.04) {
+    const delta = Math.atan2(vel.x, vel.z) - hero.rotation.y
+    hero.rotation.y +=
+      Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-dt * 16))
+  }
+  body.position.y = ground ? Math.abs(Math.sin(t * 11)) * 0.086 * speed : 0.025
+  feet.forEach((o, i) => {
+    o.position.z = (1 - i * 2) * Math.sin(t * 11) * 0.19 * speed
+    arms[i].rotation.x = ground ? o.position.z * 3 : -1.6
+  })
+  shadowFoot.visible = ground
+}
+function resize() {
+  cam.aspect = innerWidth / innerHeight
+  cam.updateProjectionMatrix()
+  renderer.setPixelRatio(
+    Math.min(
+      devicePixelRatio,
+      1.65,
+      Math.sqrt(2200000 / innerWidth / innerHeight),
+    ),
+  )
+  renderer.setSize(innerWidth, innerHeight)
+}
+resize()
+addEventListener('resize', resize)
+reset()
+p.y = 0
+ground = true
+// Lift the orbit above solid roofs when they cross the sight line.
+let last,
+  lift = 0
+const roofs = [
+  [-3.35, -3.6, 2.35, 4.6],
+  [3.5, -3.5, 1.8, 3.25],
+  [19.94, 10.41, 1.84, 8.9],
+  [-17.57, -11.85, 1.56, 4.1],
+]
+function cameraHeight(dt) {
+  let extra = 0
+  const dx = cam.position.x - target.x,
+    dz = cam.position.z - target.z
+  for (const [x, z, r, y] of roofs) {
+    const s = clamp(
+      ((x - p.x) * dx + (z - p.z) * dz) / (dx * dx + dz * dz),
+      0.12,
+      1,
+    )
+    if (Math.hypot(p.x + dx * s - x, p.z + dz * s - z) < r)
+      extra = Math.max(extra, (y - target.y) / s - (cam.position.y - target.y))
+  }
+  lift = T.MathUtils.damp(lift, Math.min(extra, 13), extra > lift ? 18 : 6, dt)
+  cam.position.y += lift
+}
+function frame(ms) {
+  const dt = Math.min(0.08, (ms - (last ?? ms)) / 1000)
+  last = ms
+  t += dt
+  if (!panel.open) for (let d = dt; d > 0; d -= 0.013) move(Math.min(0.013, d))
+  const dist = radius * Math.max(1, Math.min(1.6, 0.92 / cam.aspect)),
+    h = dist * Math.cos(pitch)
+  target.copy(p)
+  target.y = Math.max(-2, p.y) + 1.48
+  cam.position
+    .set(Math.sin(yaw) * h, dist * Math.sin(pitch), Math.cos(yaw) * h)
+    .add(target)
+  cameraHeight(dt)
+  cam.lookAt(target)
+  cam.updateMatrixWorld()
+  $('#veil').style.opacity = Math.max(
+    0,
+    1 - t * 1.6,
+    respawn ? Math.min(1, respawn / 0.42, (1.21 - respawn) / 0.71) : 0,
+  )
+  nearest = null
+  let min = 4.1
+  for (const site of sites) {
+    const [, x, z, y, , tag] = site,
+      d = Math.hypot(p.x - x, p.z - z)
+    const v = new T.Vector3(x, y, z).project(cam)
+    tag.hidden =
+      d > 9 || v.z > 1 || Math.abs(v.x) > 1.24 || Math.abs(v.y) > 0.78
+    if (!tag.hidden) {
+      tag.style.left = clamp((1 + v.x) * 50, 11, 89) + 'vw'
+      tag.style.top = (1 - v.y) * 50 + 'vh'
+    }
+    if (d < min) {
+      nearest = site
+      min = d
+    }
+  }
+  $('#act').textContent = nearest ? 'E　' + nearest[0] : '回主岛'
+  $('#location').textContent =
+    (names[islandAt(p.x, p.z)] || '云桥') + '　/　黏土 × ' + studio.stock()
+  if (ms > hintUntil) $('#hint').textContent = ''
+  atmosphere(t, dt)
+  breeze(t)
+  animateFish(t, hero)
+  const chatting = panel.open && $('#chat')
+  hero.visible = !chatting
+  if (chatting) {
+    const close = innerWidth < 700
+    cam.position.set(0, 1.05, 1.67)
+    cam.lookAt(0, close ? 1.18 : 1.12, -1.32)
+    cam.setViewOffset(
+      innerWidth,
+      innerHeight,
+      close ? 0 : innerWidth * 0.205,
+      close ? -innerHeight * 0.18 : 0,
+      innerWidth,
+      innerHeight,
+    )
+  } else if (cam.view?.enabled) cam.clearViewOffset()
+  if (!panel.open || !panel.classList.contains('studio'))
+    renderer.render(scene, cam)
+  requestAnimationFrame(frame)
+}
+tell('去左边挖黏土，或找大肥鱼聊聊')
+requestAnimationFrame(frame)
