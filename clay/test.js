@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { form, brush, geometry, valid } from './clay.js'
+import { form, brush, geometry, valid, lump } from './clay.js'
 import { demo } from './designs.js'
 import { spans, supported } from './terrain.js'
 import { Vector3 } from 'three'
@@ -82,4 +82,44 @@ test('only same-origin POST can request a demo, model output is validated', asyn
   await run(req, res)
   assert.equal(calls, 1)
   assert.deepEqual(res.body.parts, demo('企鹅'))
+})
+
+import { upgrade, N } from './clay.js'
+import { bake, line } from './paint.js'
+test('legacy 52³ save upgrades without modifying the original', () => {
+  const old = {
+    field: new Float32Array(52 ** 3).fill(-1),
+    rgb: new Uint8Array(3 * 52 ** 3).fill(134),
+  }
+  old.field[26 + 26 * 52 + 26 * 52 ** 2] = 0.5
+  const upgraded = upgrade(old)
+  assert.equal(old.field.length, 52 ** 3)
+  assert.equal(upgraded.field.length, N ** 3)
+  const center = (N ** 3 + N ** 2 + N) / 2
+  assert.equal(upgraded.field[center], 0.5)
+  assert.equal(upgraded.rgb[3 * center], 134)
+  assert.equal(upgrade(upgraded), upgraded)
+})
+test('interpolated stroke colours survive baking and leave geometry intact', () => {
+  const m = form(lump),
+    geo = geometry(m)
+  const from = new Vector3(-0.12, 0, 0.515),
+    to = new Vector3(0.12, 0, 0.515)
+  line(m, from, to, 0.043, 1, '#000000', false, true)
+  const baked = bake(geo, structuredClone(m), true)
+  assert.ok(baked.attributes.position.count > geo.attributes.position.count)
+  const { position, color } = baked.attributes
+  let black = 0,
+    behind = 0
+  for (let i = 0; i < position.count; i++)
+    if (
+      Math.abs(position.getX(i)) < 0.03 &&
+      Math.abs(position.getY(i)) < 0.01 &&
+      color.getX(i) < 0.01
+    ) {
+      if (position.getZ(i) > 0) black++
+      else behind++
+    }
+  assert.ok(black > 0)
+  assert.equal(behind, 0)
 })

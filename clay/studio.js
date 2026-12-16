@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { editor } from './editor'
+import { bake } from './paint'
 import { form, lump, geometry, valid } from './clay'
 import { demo } from './designs'
 const key = 'clay-isles-v1'
@@ -43,7 +44,7 @@ export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
     shelf.clear()
     const page = entries.slice(data.page * 9, data.page * 9 + 9)
     page.forEach(({ model }, i) => {
-      const geo = geometry(model)
+      const geo = bake(geometry(model), model)
       geo.computeBoundingBox()
       const span = geo.boundingBox.getSize(new T.Vector3())
       const scale = 0.74 / Math.max(span.x, span.y, span.z)

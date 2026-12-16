@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js'
 export const lump = [[0, 0, 0, 0.53, 0.51, 0.53, '#ed9976']]
-const N = 52,
+export const N = 96,
   half = N / 2,
   plane = N * N
 const idx = (x, y, z) => x + y * N + z * plane
@@ -24,6 +24,46 @@ export function valid(parts) {
         /^#[a-f0-9]{6}$/i.test(a[6]),
     )
   )
+}
+// Trilinear conversion is lazy so the IndexedDB original survives until the next save.
+export function upgrade(model) {
+  if (model.field.length === N ** 3) return model
+  const n = Math.round(Math.cbrt(model.field.length))
+  if (n ** 3 !== model.field.length || model.rgb.length !== 3 * n ** 3)
+    throw Error('存档尺寸异常')
+  const field = new Float32Array(N ** 3).fill(-1),
+    rgb = new Uint8Array(3 * N ** 3)
+  for (let z = 2; z < N - 2; z++)
+    for (let y = 2; y < N - 2; y++)
+      for (let x = 2; x < N - 2; x++) {
+        const k = idx(x, y, z)
+        const a = (x * n) / N,
+          b = (y * n) / N,
+          c = (z * n) / N
+        const i = Math.floor(a),
+          j = Math.floor(b),
+          h = Math.floor(c)
+        const u = a - i,
+          v = b - j,
+          w = c - h
+        let f = 0,
+          r = 0,
+          g = 0,
+          bl = 0
+        for (let t = 0; t < 8; t++) {
+          const offset =
+            i + (t & 1) + n * (j + ((t >> 1) & 1) + n * (h + (t >> 2)))
+          const weight =
+            (t & 1 ? u : 1 - u) * (t & 2 ? v : 1 - v) * (t & 4 ? w : 1 - w)
+          f += weight * model.field[offset]
+          r += weight * model.rgb[3 * offset]
+          g += weight * model.rgb[3 * offset + 1]
+          bl += weight * model.rgb[3 * offset + 2]
+        }
+        field[k] = f
+        rgb.set([Math.round(r), Math.round(g), Math.round(bl)], 3 * k)
+      }
+  return { ...model, field, rgb }
 }
 export function form(parts) {
   if (!valid(parts)) throw Error('形体超出陶轮范围')
@@ -59,14 +99,15 @@ export function form(parts) {
 }
 // Use a single polygonizer. Saved models own only their active triangles.
 let volume
-export function geometry({ field, rgb }) {
+export function geometry(model) {
+  const { field, rgb } = upgrade(model)
   if (!volume) {
     volume = new MarchingCubes(
       N,
       new T.MeshStandardMaterial(),
       false,
       true,
-      80000,
+      180000,
     )
     volume.isolation = 0
   }
@@ -74,6 +115,13 @@ export function geometry({ field, rgb }) {
   volume.normal_cache.fill(0)
   for (let i = 0; i < rgb.length; i++) volume.palette[i] = rgb[i] / 255
   volume.update()
+  if (volume.count > volume.geometry.attributes.position.count) {
+    const capacity = Math.ceil(volume.count / 3)
+    volume.geometry.dispose()
+    volume = new MarchingCubes(N, volume.material, false, true, capacity)
+    volume.isolation = 0
+    return geometry(model)
+  }
   const g = new T.BufferGeometry()
   for (const name of ['position', 'color', 'normal']) {
     const a = volume.geometry.attributes[name]
@@ -84,6 +132,10 @@ export function geometry({ field, rgb }) {
   }
   g.normalizeNormals()
   return g
+}
+function smoothUnion(a, b, width) {
+  const h = Math.max(0, width - Math.abs(a - b))
+  return Math.max(a, b) + (h * h) / (4 * width)
 }
 export function brush(
   model,
@@ -96,7 +148,7 @@ export function brush(
   mirror,
 ) {
   const { field, rgb } = model,
-    old = field.slice(),
+    old = tool === '平滑' ? field.slice() : field,
     col = new T.Color(color),
     r = radius * half
   for (const s of mirror ? [1, -1] : [1]) {
@@ -122,10 +174,18 @@ export function brush(
           let value = f
           switch (tool) {
             case '添泥':
-              value = Math.max(f, ((r * 0.78 - d) / half) * power)
+              value = smoothUnion(
+                f,
+                ((r * 0.78 - d) / half) * power,
+                radius * 0.16,
+              )
               break
             case '削减':
-              value = Math.min(f, ((d - r * 0.78) / half) * power)
+              value = -smoothUnion(
+                -f,
+                ((r * 0.78 - d) / half) * power,
+                radius * 0.14,
+              )
               break
             case '拉伸':
               value = f + w * 0.115
