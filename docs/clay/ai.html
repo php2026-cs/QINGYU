@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1"
+    />
+    <title>梦屿 · 造物小屋</title>
+    <script type="module" crossorigin src="./assets/index-oRlRMaxT.js?v=ai-entry-20261216-2340"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-gKCyEdPj.css">
+  </head>
+  <body>
+    <header>
+      <b>梦屿　·　造物小屋 AI版</b><small id="avatarState">大肥鱼正在赶来…</small>
+      <div id="location">造物主岛</div>
+    </header>
+    <nav>
+      <button id="map">岛图</button><button id="light">晨曦</button
+      ><button id="audio">声音</button><button id="clay-track" style="display:inline-block;white-space:nowrap;pointer-events:auto">曲目：潮汐</button>
+    </nav>
+    <button id="clay-ai-settings" type="button" aria-label="打开 DeepSeek AI 接入设置" style="position:fixed!important;z-index:30!important;right:18px;top:76px;padding:11px 17px;border-radius:24px;background:#396b79;color:#fff9e9;border:1px solid #89a6a1;box-shadow:0 4px 18px #44345635;pointer-events:auto;display:block">DeepSeek · AI 接入</button>
+    <div id="tags"></div>
+    <footer>
+      <div id="mission"></div>
+      <div id="hint"></div>
+      <button id="drop" hidden>放下</button> <button id="act">E　交互</button
+      ><small>WASD 移动　·　拖动环视　·　空格跳跃　·　R 回家</small>
+    </footer>
+    <div id="stick"><i></i></div>
+    <button id="jump">跳</button>
+    <dialog id="panel"></dialog>
+    <div id="veil"></div>
+    <script type="module">
+      const panel = document.querySelector('#panel');
+      new MutationObserver(() => {
+        if (!panel.querySelector('h2')?.textContent.includes('鲸尾小屋') || panel.querySelector('#dream-portal')) return;
+        const portal = document.createElement('a');
+        portal.id = 'dream-portal';
+        portal.href = './dream/';
+        portal.textContent = '✦ 推开鲸尾小屋的秘密门 · 进入无尽梦境';
+        portal.style.cssText = 'display:block;margin:16px 0;padding:16px;border-radius:16px;background:linear-gradient(135deg,#334b72,#71618d);color:#fff4dc;text-decoration:none;text-align:center;font-weight:bold';
+        panel.querySelector('h2').after(portal);
+      }).observe(panel,{childList:true,subtree:true});
+    </script>
+  </body>
+</html>
