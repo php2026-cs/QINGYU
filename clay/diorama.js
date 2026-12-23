@@ -10,13 +10,13 @@ import { solid } from './physics'
 import assetURL from './models/diorama-base.glb?inline'
 
 const COLOURS = {
-    BaseWarm: 0xffe8ce,
-    BaseCool: 0xc8bddd,
-    BaseTrim: 0xe9ad65,
-    BaseLeaf: 0x9ccfbe,
-    BaseBloom: 0xf5c3ba,
-    PromWarm: 0xfff6e1,
-    PromTrim: 0xe9ad65,
+    BaseWarm: 0xcec3b3,
+    BaseCool: 0x859195,
+    BaseTrim: 0xab956f,
+    BaseLeaf: 0x79907a,
+    BaseBloom: 0xcfb89d,
+    PromWarm: 0xe5decd,
+    PromTrim: 0xab956f,
   },
   Y_SCALE = 10,
   PROM_TOP = 0.3,
@@ -38,7 +38,7 @@ function dress(root, index) {
     if (isProm && index >= 6) return
     const material = o.material.clone()
     material.color.setHex(
-      name === 'BaseTint' ? accent : (COLOURS[name] ?? 0xffe8ce),
+      name === 'BaseTint' ? accent : (COLOURS[name] ?? 0xcec3b3),
     )
     material.roughness = 0.9
     material.metalness = 0

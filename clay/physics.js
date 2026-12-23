@@ -52,6 +52,8 @@ export function step(p, v, dt, r, bounce = 0) {
   let floor = -Infinity
   if (old >= 0) {
     for (const b of solids) {
+      // Stacked walkways leave clearance for the original north bridge.
+      if (b.kind === 'overpass' && old < b.top - 0.32) continue
       const hit = contact(p, b, r)
       if (!hit) continue
       if (old >= b.top) {

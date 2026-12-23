@@ -1,6 +1,7 @@
 import './style.css'
+import { currentGarden, nextGarden } from './palette'
 import { step, solids, contact } from './physics'
-import { magic, action, drop, physics, tap, mission, badges } from './magic'
+import { magic, action, drop, physics, tap } from './magic'
 import * as T from 'three'
 import { scene, cam, renderer, atmosphere, cycle } from './sky'
 import { names, spans, islands, islandAt, annex } from './terrain'
@@ -9,6 +10,8 @@ import { animateFish } from './whale'
 import { note, sound, mute, tone } from './sound'
 import { setupStudio } from './studio'
 import { setupTrial, trialSite, trialAnnex } from './trial'
+import { loadCourts, frameCourts } from './courts'
+import { courtLocation, courtPlan } from './court-paths'
 import { setupDiorama } from './diorama'
 import { setupDianjing, dianjingSite } from './dianjing'
 const $ = (s) => document.querySelector(s),
@@ -33,6 +36,7 @@ function dialog(title, html) {
 const studio = setupStudio({ $, panel, dialog, tell, cabinet, note })
 const trial = setupTrial({ studio, $, panel, dialog, tell })
 setupDiorama()
+loadCourts()
 let dianjing
 const sites = [
   ['大肥鱼', 0, -1.32, 2.46, studio.chat],
@@ -192,22 +196,11 @@ function interact() {
     tell,
     nearest ? Math.hypot(p.x - nearest[1], p.z - nearest[2]) : Infinity,
   )
-  if (current?.power) {
-    const i = islandAt(p.x, p.z)
-    if (i === 0 && ground) {
-      vel.y = 12
-      ground = false
-    }
-    if (i === 2) boost = 15
-    if (i === 4) $('#light').click()
-    if (i === 5) back()
-    current.run()
-  } else if (current) current.run()
+  if (current) current.run()
   else if (nearest) use(nearest)
   else map()
 }
 $('#act').onclick = interact
-$('#drop').onclick = drop
 $('#jump').onpointerdown = jump
 const pad = $('#stick')
 pad.onpointerdown = (e) => {
@@ -232,18 +225,30 @@ pad.onpointerup = pad.onpointercancel = () => {
   $('#stick i').style.transform = ''
 }
 $('#audio').onclick = () => ($('#audio').textContent = mute() ? '静音' : '声音')
+function showFinish(name) {
+  const button = $('#garden')
+  button.textContent = name
+  button.style.setProperty(
+    '--swatch',
+    { 青瓷: '#477774', 杏汀: '#b56850', 松岚: '#435747' }[name],
+  )
+}
+showFinish(currentGarden())
+$('#garden').onclick = () => showFinish(nextGarden())
 $('#light').onclick = () => {
   const i = cycle()
   tone(i === 2)
+  document.body.classList.toggle('night', i === 2)
   $('#light').textContent = ['晨曦', '黄昏', '蓝夜'][i]
 }
 $('#map').onclick = map
 function map() {
-  const X = (x) => 180 + x * 4.4,
-    Y = (z) => 165 + z * 4.4
+  const scale = 3.1
+  const X = (x) => 180 + x * scale,
+    Y = (z) => 165 + z * scale
   dialog(
     '七岛航图',
-    `<svg viewBox="0 0 360 330" width="100%">${spans.map(({ p, j }) => `<line x1="${X(p.x)}" y1="${Y(p.z)}" x2="${X(islands[j].x)}" y2="${Y(islands[j].z)}" stroke="#c3ae98" stroke-width="2"/>`).join('')}<line x1="${X(0)}" y1="${Y(0)}" x2="${X(annex.x)}" y2="${Y(annex.z)}" stroke="#c3ae98" stroke-width="2" stroke-dasharray="4 4"/>${islands.map(({ x, z, r }, i) => `<circle cx="${X(x)}" cy="${Y(z)}" r="${r * 4.4}" fill="${badges() & (1 << i) ? '#ffcd86' : '#addece'}"/><text x="${X(x)}" y="${Y(z) + 5}" text-anchor="middle">${names[i]}</text>`).join('')}<circle cx="${X(annex.x)}" cy="${Y(annex.z)}" r="${annex.r * 4.4}" fill="#cfe7dd"/><text x="${X(annex.x)}" y="${Y(annex.z) + 4}" text-anchor="middle" font-size="9">试炼小岛</text><circle cx="${X(p.x)}" cy="${Y(p.z)}" r="5" fill="#d05e51"/></svg>红点是你 · 六桥直通主岛 · 金色为已完成 · 虚线通往试炼小岛 <button id="return">回主岛</button>`,
+    `<svg viewBox="0 0 360 330" width="100%">${courtPlan(X, Y, scale)}${spans.map(({ p, j }) => `<line x1="${X(p.x)}" y1="${Y(p.z)}" x2="${X(islands[j].x)}" y2="${Y(islands[j].z)}" stroke="#c3ae98" stroke-width="2"/>`).join('')}<line x1="${X(0)}" y1="${Y(0)}" x2="${X(annex.x)}" y2="${Y(annex.z)}" stroke="#c3ae98" stroke-width="2" stroke-dasharray="4 4"/>${islands.map(({ x, z, r }, i) => `<circle cx="${X(x)}" cy="${Y(z)}" r="${r * scale}" fill="#a2b7ae"/><text x="${X(x)}" y="${Y(z) + 5}" text-anchor="middle">${names[i]}</text>`).join('')}<circle cx="${X(annex.x)}" cy="${Y(annex.z)}" r="${annex.r * scale}" fill="#cfe7dd"/><text x="${X(annex.x)}" y="${Y(annex.z) + 20}" text-anchor="end" font-size="10">试炼小岛</text><circle cx="${X(p.x)}" cy="${Y(p.z)}" r="5" fill="#d05e51"/></svg>红点是你 · 杏色为高廊 · 虚线通往试炼小岛 <button id="return">回主岛</button>`,
   )
   $('#return').onclick = () => {
     panel.close()
@@ -304,13 +309,14 @@ p.y = 0
 ground = true
 // Lift the orbit above solid roofs when they cross the sight line.
 let last,
-  lift = 0
+  lift = 0,
+  floorHeight = 0
 function cameraHeight(dt) {
   const ray = cam.position.clone().sub(target)
   let extra = 0
   const point = target.clone()
   for (const b of solids) {
-    if (b.top <= target.y) continue
+    if (b.top <= target.y || b.kind) continue
     const f = clamp(
       ((b.x - target.x) * ray.x + (b.z - target.z) * ray.z) /
         (ray.x ** 2 + ray.z ** 2),
@@ -338,7 +344,13 @@ function frame(ms) {
     T.MathUtils.smoothstep(alignment, -0.12, 0.64)
   overview = T.MathUtils.damp(
     overview,
-    far * (p.x > 12 && p.z > 3 ? 1.56 : 1.07),
+    Math.max(
+      far * (p.x > 12 && p.z > 3 ? 1.56 : 1.07),
+      (1 - T.MathUtils.smoothstep(distance, 4, 12)) *
+        0.96 *
+        T.MathUtils.smoothstep(Math.cos(yaw), 0, 1),
+    ) *
+      (1 - T.MathUtils.smoothstep(p.y, 1.8, 5.8)),
     4,
     dt,
   )
@@ -353,7 +365,9 @@ function frame(ms) {
       Math.max(1, Math.min(1.6, 0.92 / cam.aspect)),
     h = dist * Math.cos(angle)
   target.copy(p)
-  target.y = Math.max(-2, p.y) + 1.48 + 1.51 * wide
+  floorHeight = ground ? T.MathUtils.damp(floorHeight, p.y, 16, dt) : p.y
+  target.y = Math.max(-2, floorHeight) + 1.48 + 1.51 * wide
+  frameCourts(p, yaw, h)
   cam.position
     .set(Math.sin(yaw) * h, dist * Math.sin(angle), Math.cos(yaw) * h)
     .add(target)
@@ -372,7 +386,7 @@ function frame(ms) {
       d = Math.hypot(p.x - x, p.z - z)
     const v = new T.Vector3(x, y, z).project(cam)
     tag.hidden =
-      d > 9 || v.z > 1 || Math.abs(v.x) > 1.24 || Math.abs(v.y) > 0.78
+      d > 4.6 || v.z > 1 || Math.abs(v.x) > 1.24 || Math.abs(v.y) > 0.78
     if (!tag.hidden) {
       tag.style.left = clamp((1 + v.x) * 50, 11, 89) + 'vw'
       tag.style.top = (1 - v.y) * 50 + 'vh'
@@ -389,17 +403,14 @@ function frame(ms) {
   $('#act').textContent =
     (matchMedia('(pointer: coarse)').matches ? '' : 'E　') +
     (option?.label || nearest?.[0] || '查看航图')
-  $('#drop').hidden = !option?.canDrop
-  $('#mission').textContent = mission(islandAt(p.x, p.z))
-  const atTrialIsle =
-    Math.hypot(p.x - annex.x, p.z - annex.z) <= annex.r
+  const atTrialIsle = Math.hypot(p.x - annex.x, p.z - annex.z) <= annex.r
   $('#location').textContent =
-    (atTrialIsle ? '试炼小岛' : names[islandAt(p.x, p.z)] || '云桥') +
+    (courtLocation(p) ||
+      (atTrialIsle ? '试炼小岛' : names[islandAt(p.x, p.z)] || '云桥')) +
     '　/　黏土 × ' +
     studio.stock() +
     (boost > 0 ? ' · 疾跑 ' + Math.ceil(boost) + 's' : '')
   if (ms > hintUntil) $('#hint').textContent = ''
-  atmosphere(t, dt)
   breeze(t)
   animateFish(t, hero)
   const chatting = panel.open && $('#chat')
@@ -417,11 +428,12 @@ function frame(ms) {
       innerHeight,
     )
   } else if (cam.view?.enabled) cam.clearViewOffset()
+  atmosphere(t, dt, p)
   if (!panel.open || !panel.classList.contains('studio'))
     renderer.render(scene, cam)
   requestAnimationFrame(frame)
 }
-tell('轻点发光的物品；西边的造物试炼台可以让作品变成工具')
+tell('轻点物品拾取，沿两侧石阶登上高廊')
 if (new URLSearchParams(location.search).has('debug'))
   window.__clay = {
     position: p,

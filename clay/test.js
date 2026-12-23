@@ -208,3 +208,47 @@ test('wall sliding, jump landing and bouncing off a rotated box', () => {
   step(p, v, 0.01, 0.3)
   assert(p.y < 0)
 })
+
+import { addCourts, courtLocation } from './court-paths.js'
+import { local } from './terrain.js'
+
+test('Blender routes connect both staircases, each summit and the two levels of the north bridge', () => {
+  addCourts()
+  function walk(i, x, z, waypoints) {
+    const [a, b] = local(i, x, z),
+      p = new Vector3(a, 0, b)
+    for (const [u, w, top] of waypoints) {
+      const [tx, tz] = local(i, u, w)
+      const v = new Vector3(tx - p.x, 0, tz - p.z)
+      const frames = Math.ceil(v.length() / 0.05)
+      v.multiplyScalar(100 / frames)
+      for (let f = 0; f < frames; f++) step(p, v, 0.01, 0.34)
+      v.x = v.z = 0
+      for (let f = 0; f < 35; f++) step(p, v, 0.01, 0.34)
+      const msg = JSON.stringify({ i, u, w, top, p })
+      assert(Math.hypot(p.x - tx, p.z - tz) < 0.05, msg)
+      assert(Math.abs(p.y - top) < 0.01, msg)
+      if (top > 0) assert.ok(courtLocation(p), msg)
+    }
+  }
+  for (let i = 0; i < 6; i++)
+    walk(i, 6.72, 3.9, [
+      [6.72, -4.8, 3.6],
+      [6.72, -12.12, 6],
+      [0, -12.12, 6],
+      [0, -20.54, 8.4],
+      [0, -12.12, 6],
+      [-6.72, -12.12, 6],
+      [-6.72, 3.9, 0],
+    ])
+  walk(6, 3.75, -5.65, [
+    [3.75, -13.4, 4],
+    [0, -13.4, 4],
+    [-6.72, -13.4, 4],
+    [-6.72, -7.62, 6.4],
+  ])
+  walk(6, 0, -6, [
+    [0, -13.4, 0],
+    [0, -17, 0],
+  ])
+})

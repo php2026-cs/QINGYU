@@ -1,14 +1,16 @@
 import * as T from 'three'
-import { times } from './palette'
+import { seascape } from './seascape'
+import { colors, transition, weights, lamplight } from './palette'
+import { wind } from './finishes'
 export const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(50, 1, 0.2, 205),
   renderer = new T.WebGLRenderer({ antialias: true })
 document.body.append(renderer.domElement)
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFSoftShadowMap
-const light = new T.DirectionalLight(0xffffff, 1.85),
-  fill = new T.HemisphereLight(0xffffff, 0xffffff, 2)
-light.position.set(-9, 16, 7)
+const light = new T.DirectionalLight(0xffffff, 2.42),
+  fill = new T.HemisphereLight(0xffffff, 0xffffff, 1.68)
+light.position.set(14, 19, 5)
 light.castShadow = true
 light.shadow.mapSize.set(1024, 1024)
 Object.assign(light.shadow.camera, {
@@ -19,11 +21,31 @@ Object.assign(light.shadow.camera, {
   far: 55,
 })
 light.shadow.normalBias = 0.035
-light.shadow.intensity = 0.46
-scene.add(light, fill)
-scene.fog = new T.Fog(0, 18, 70)
-const modes = times.map((set) => set.map((c) => new T.Color(c)))
-const colors = modes[0].map((c) => c.clone())
+light.shadow.intensity = 0.49
+const porch = new T.PointLight(0xffbf75, 0, 6, 1.65)
+porch.position.set(-2.15, 1.78, -1.18)
+const lantern = new T.PointLight(0xffd597, 0, 4.8, 1.6)
+scene.add(light, light.target, fill, porch, lantern)
+// Keep the sun direction fixed while the shadow camera follows the current
+// district. The footprint stays small enough for a 1024px map on tablets.
+const sunOffset = new T.Vector3(21, 30, 7)
+const right = new T.Vector3(),
+  up = new T.Vector3()
+const texel =
+  (light.shadow.camera.right - light.shadow.camera.left) /
+  light.shadow.mapSize.x
+function lightCourt(p) {
+  // Quantize only in the shadow plane, avoiding shimmer when walking.
+  const target = light.target.position.set(p.x, 2, p.z)
+  right.crossVectors(light.up, sunOffset).normalize()
+  up.crossVectors(sunOffset, right).normalize()
+  for (const axis of [right, up]) {
+    const d = target.dot(axis)
+    target.addScaledVector(axis, Math.round(d / texel) * texel - d)
+  }
+  light.position.copy(light.target.position).add(sunOffset)
+}
+scene.fog = new T.Fog(0, 13, 63)
 export const uniforms = {
   sky: { value: colors[0] },
   haze: { value: colors[1] },
@@ -32,55 +54,51 @@ export const uniforms = {
   night: { value: 0 },
   time: { value: 0 },
 }
-const sky = new T.Mesh(
-  new T.PlaneGeometry(2, 2),
-  new T.ShaderMaterial({
-    uniforms,
-    depthWrite: false,
-    vertexShader:
-      'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}',
-    fragmentShader: `varying vec2 v;uniform vec3 sky,haze,sea;uniform float ratio,night,time;
-float hash(vec2 p){return fract(sin(dot(p,vec2(13.51,45.21)))*43758.54);}
-void main(){
- vec2 p=(v-vec2(.5+min(.254,.37/ratio),.74))*vec2(ratio,1.);
- float d=length(p);
- vec3 c=mix(haze,sky,smoothstep(.51,1.08,v.y));
- c=mix(sea,c,smoothstep(-.17,.56,v.y));
- vec3 sun=mix(vec3(1.,.88,.56),vec3(.8,.94,1.),night);
- c+=sun*(.34-.26*night)*exp(-d*6.);
- c=mix(c,sun*1.35,.82*(1.-smoothstep(.075,.076,d)));
- c+=.24*(1.-smoothstep(.0001,.001,abs(d-.09)));
- c+=.13*(1.-smoothstep(.0001,.001,abs(d-.119)));
- vec2 q=p*39.;float h=hash(floor(q));
- c+=night*step(.82,h)*(1.-smoothstep(.0,.06,length(fract(q)-.5)))*(.7+.3*sin(time+h*73.));
- vec2 ray=p+vec2(.45,.9)*fract(time*.08)*1.7-vec2(.18,.32);
- c+=night*exp(-abs(ray.x-.5*ray.y)*800.-abs(ray.y)*26.);
- c+=.045*max(0.,sin(35.*(p.x-p.y*.44)))*(1.-smoothstep(.0,.5,d))*step(p.y,0.);
- gl_FragColor=vec4(c,1.);
- #include <colorspace_fragment>
-}`,
-  }),
-)
-sky.frustumCulled = false
-sky.renderOrder = -100
-scene.add(sky)
+const updateSea = seascape(scene, uniforms)
+const skyPaths = [
+  [0.49, 0.142, -1],
+  [0.37, 0.046, -1],
+  [0.493, 0.089, -1],
+].map((p) => new T.Vector3(...p).normalize())
+const solarPositions = [
+  [21, 30, 7],
+  [26, 15, -6],
+  [17, 26, -12],
+].map((p) => new T.Vector3(...p))
 let mode = 0
 export function cycle() {
   mode = (mode + 1) % 3
   return mode
 }
-export function atmosphere(t, dt) {
-  const f = 1 - Math.exp(-dt * 1.35)
-  colors.forEach((c, i) => c.lerp(modes[mode][i], f))
+export function atmosphere(t, dt, p) {
+  const f = 1 - Math.exp(-dt * 1.04)
+  transition(mode, f)
+  wind.value = t
+  const dusk = mode === 1
+  sunOffset.lerp(solarPositions[mode], f)
+  lightCourt(p)
+  lantern.position.copy(p)
+  lantern.position.y += 2.15
+  lantern.position.z += 0.8
+  lantern.intensity = lamplight.value * 1.84
+  porch.intensity = lamplight.value * 5.8
+  light.shadow.intensity = T.MathUtils.lerp(
+    light.shadow.intensity,
+    dusk ? 0.57 : 0.47,
+    f,
+  )
+  fill.intensity = T.MathUtils.lerp(fill.intensity, mode === 2 ? 1.16 : 1.76, f)
+  uniforms.sunDir.value.lerp(skyPaths[mode], f).normalize()
   scene.fog.color.copy(colors[3]).lerp(colors[1], 0.14)
   light.color.copy(colors[4])
   fill.color.copy(colors[5])
   fill.groundColor.copy(colors[6])
-  uniforms.ratio.value = cam.aspect
   uniforms.time.value = t
-  return (uniforms.night.value = T.MathUtils.lerp(
+  uniforms.night.value = T.MathUtils.lerp(
     uniforms.night.value,
     Number(mode === 2),
     f,
-  ))
+  )
+  light.intensity = 2.38 - uniforms.night.value * 1.14 - weights.z * 0.37
+  updateSea(cam, t)
 }

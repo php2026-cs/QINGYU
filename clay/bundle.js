@@ -8,10 +8,13 @@ const asset = (ext) =>
       html.match(new RegExp('(?:src|href)="\\./([^"]+\\.' + ext + ')"'))[1],
   )
 const glb = read('public/whale/Dafeiyu.glb').toString('base64')
-const scripts = asset('js').replace(
-  './whale/Dafeiyu.glb',
-  'data:model/gltf-binary;base64,' + glb,
-)
+const js = asset('js')
+const courtPath = js.match(/sky-courts-[\w-]+\.glb/)?.[0]
+if (!courtPath) throw Error('Missing court model URL')
+const courts = read('dist/assets/' + courtPath).toString('base64')
+const scripts = js
+  .replace(courtPath, 'data:model/gltf-binary;base64,' + courts)
+  .replace('./whale/Dafeiyu.glb', 'data:model/gltf-binary;base64,' + glb)
 const licenses = ['three/LICENSE', 'gifenc/LICENSE.md']
   .map((p) => p + '\n' + source('node_modules/' + p))
   .join('\n')

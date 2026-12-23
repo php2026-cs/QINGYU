@@ -307,19 +307,9 @@ body:has(dialog[open]) footer {
 body:has(#chat) dialog[open]::backdrop {
   background: #30275314;
 }
-#mission:not(:empty) {
-  border-radius: 24px;
-  background: #fff9eced;
-  padding: 6px 16px;
-  margin: 0 auto 9px;
-  width: fit-content;
-  max-width: min(58vw, 440px);
-  white-space: normal;
-}
 @media (pointer: coarse) {
   nav button,
-  #act,
-  #drop {
+  #act {
     min-height: 46px;
   }
   #hint {
@@ -436,4 +426,99 @@ body:has(#chat) dialog[open]::backdrop {
   flex: 1;
   min-width: 160px;
   margin: 0;
+}
+
+/* Keep the controls lighter than the in-world landmarks. */
+header,
+#location,
+footer small {
+  color: #304a4a;
+  text-shadow:
+    0 1px 5px #fffaf0,
+    0 0 10px #fffcf5;
+}
+header b {
+  font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+nav {
+  display: flex;
+  background: #fbfaf1cc;
+  border-radius: 6px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 3px 24px #2039390c;
+}
+nav button,
+#tags button,
+#hint {
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  font-size: 13px;
+  color: #344949;
+  letter-spacing: 0.08em;
+}
+nav button {
+  min-height: 40px;
+  background: transparent;
+}
+#garden::before {
+  content: '';
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--swatch, #477774);
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+}
+#tags button {
+  background: #faf8efdb;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+#tags button::after {
+  border-top-color: #faf8efdb;
+}
+#act {
+  background: #2e4848e8;
+  border-color: #f3edd052;
+  border-radius: 7px;
+  font-size: 13px;
+  letter-spacing: 0.07em;
+  min-height: 44px;
+}
+@media (max-width: 720px) {
+  nav {
+    top: 12px;
+  }
+  nav button {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  header {
+    top: 62px;
+  }
+  #tags button {
+    font-size: 11px;
+  }
+}
+
+header,
+#location,
+footer small {
+  transition:
+    color 1.45s,
+    text-shadow 1.45s;
+}
+.night header,
+.night #location,
+.night footer small {
+  color: #fff4db;
+  text-shadow:
+    0 1px 4px #173245,
+    0 0 10px #173245;
+}
+#garden::before {
+  transition: background 1.4s;
 }
