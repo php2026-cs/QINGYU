@@ -12,6 +12,8 @@ export function setupConnection($, clear) {
     input = $('#whale-key'),
     model = $('#whale-model'),
     memory = $('#whale-memory'),
+    review = $('#whale-review'),
+    rounds = $('#whale-rounds'),
     status = $('#whale-status'),
     test = $('#whale-test'),
     enable = $('#whale-save'),
@@ -34,6 +36,8 @@ export function setupConnection($, clear) {
     input.disabled =
       model.disabled =
       memory.disabled =
+      review.disabled =
+      rounds.disabled =
       enable.disabled =
       test.disabled =
         false
@@ -43,6 +47,8 @@ export function setupConnection($, clear) {
     input.value = ''
     model.value = settings().model
     memory.checked = settings().memory
+    review.checked = settings().review
+    rounds.value = String(settings().rounds)
     update()
     status.textContent = connected() ? '当前页面已启用直连。' : '尚未启用直连。'
     modal.showModal()
@@ -64,7 +70,13 @@ export function setupConnection($, clear) {
     status.textContent = '已清除页面密钥。'
   }
   function save(tested) {
-    configure(input.value, model.value, memory.checked)
+    configure(
+      input.value,
+      model.value,
+      memory.checked,
+      review.checked,
+      Number(rounds.value),
+    )
     input.value = ''
     update()
     status.textContent = tested
@@ -83,6 +95,8 @@ export function setupConnection($, clear) {
     input.disabled =
       model.disabled =
       memory.disabled =
+      review.disabled =
+      rounds.disabled =
       enable.disabled =
       test.disabled =
         true

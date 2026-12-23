@@ -594,3 +594,161 @@ footer small {
     padding: 5px 6px;
   }
 }
+
+/* Rich AI-clay visual review: bounded draft badge, reference image, replay. */
+#panel.whale-chat:has(#chat) {
+  width: min(590px, 96vw);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 16px 18px;
+}
+.whale-chat [hidden] {
+  display: none !important;
+}
+.whale-chat .whale-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 6px;
+}
+.whale-chat .whale-toolbar button {
+  font-size: 13px;
+  padding: 6px 11px;
+  border-radius: 12px;
+}
+#panel.whale-chat #chat {
+  max-height: min(36dvh, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.whale-chat #demo .row {
+  gap: 6px;
+}
+.whale-chat #demo button {
+  padding: 5px 11px;
+  font-size: 13px;
+}
+.whale-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  position: sticky;
+  bottom: 0;
+  background: #fcf5ea;
+  margin: 4px 0 0;
+  padding: 8px 0 4px;
+}
+.whale-send-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.whale-send-row #q {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+.whale-send-row #send {
+  flex: none;
+}
+.whale-attachment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.whale-upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  border: 1px solid #e4d9cb;
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 13px;
+  background: #fff9ec;
+}
+.whale-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  opacity: 0;
+}
+#whale-image-status {
+  flex: 1;
+  min-width: 130px;
+  margin: 0;
+  color: #795569;
+  font-size: 11px;
+}
+#whale-image-preview {
+  max-width: 100px;
+  max-height: 64px;
+  object-fit: contain;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  background: #fff;
+}
+#whale-image-clear {
+  padding: 3px 9px;
+  font-size: 11px;
+}
+.visual-status {
+  margin: 6px 0;
+  border-radius: 12px;
+  padding: 7px 11px;
+  background: #f3e8d8;
+  color: #5d4a45;
+  font-weight: 600;
+}
+.visual-status[data-visual-status='passed'] {
+  background: #d9eee4;
+  color: #24594f;
+}
+.visual-status[data-visual-status='rejected'] {
+  background: #fae2d4;
+  color: #8b4d3e;
+}
+#whale-replay-box {
+  margin: 10px 0;
+}
+#whale-replay-box p {
+  margin: 4px 0;
+  color: #726771;
+  font-size: 12px;
+}
+#whale-replay-box canvas {
+  max-width: 100%;
+  border-radius: 16px;
+  background: #f3ede4;
+}
+#connection select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 12px;
+  border: 1px solid #ccd7ce;
+  border-radius: 8px;
+  background: #fffef9;
+  box-shadow: none;
+  font-size: 16px;
+  color: inherit;
+}
+@media (max-width: 700px) {
+  #panel.whale-chat:has(#chat) {
+    width: calc(100vw - 20px);
+    max-height: 90dvh;
+    margin: auto auto 1vh;
+    padding: 14px;
+  }
+  #panel.whale-chat #chat {
+    max-height: 30dvh;
+  }
+  .whale-chat #demo button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+}

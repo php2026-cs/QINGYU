@@ -2,12 +2,22 @@ import * as T from 'three'
 import { line, paintLayer, bake } from './paint'
 import { brush, geometry, form, lump, upgrade } from './clay'
 import { saveFile } from './exports'
+import { visualLabel } from './sculpt'
 let engine
 const baseMaterial = new T.MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.82,
 })
-export function editor({ $, panel, dialog, model, title, save, reference }) {
+export function editor({
+  $,
+  panel,
+  dialog,
+  model,
+  title,
+  save,
+  reference,
+  visualStatus = null,
+}) {
   model = upgrade(model)
   const material = baseMaterial.clone(),
     ink = paintLayer(material)
@@ -24,6 +34,14 @@ export function editor({ $, panel, dialog, model, title, save, reference }) {
   )
   panel.className = 'studio'
   $('#title').value = title
+  if (visualStatus) {
+    const notice = document.createElement('p')
+    notice.id = 'clay-editor-visual-status'
+    notice.className = 'sub visual-status'
+    notice.dataset.visualStatus = visualStatus
+    notice.textContent = visualLabel(visualStatus)
+    $('#view').before(notice)
+  }
   const sc = new T.Scene(),
     cam = new T.PerspectiveCamera(38, 1, 0.1, 12)
   sc.background = new T.Color(0xe2e8e6)

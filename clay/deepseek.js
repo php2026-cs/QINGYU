@@ -4,15 +4,27 @@ import { whalePrompt, spiritPrompt } from './prompts.js'
 import { valid } from './clay.js'
 
 export const defaultModel = 'deepseek-v4-flash'
-let active = null
+let active = null,
+  reviewEnabled = true,
+  reviewRounds = 3
 const requests = new Set()
 export const connected = () => !!active
 export const settings = () => ({
   model: active?.model ?? defaultModel,
   memory: active?.memory ?? false,
+  review: reviewEnabled,
+  rounds: reviewRounds,
 })
-export function configure(key, model, memory) {
+export function configure(
+  key,
+  model,
+  memory,
+  review = reviewEnabled,
+  rounds = reviewRounds,
+) {
   const next = credentials(key, model)
+  reviewEnabled = review !== false
+  reviewRounds = [1, 3, 5].includes(Number(rounds)) ? Number(rounds) : 3
   clearKey()
   active = { ...next, memory }
 }
@@ -43,8 +55,14 @@ const errors = {
   422: '模型或请求参数不受支持。',
   429: '请求过于频繁，请稍后再试。',
 }
-async function complete({ key, model }, system, data, max_tokens, controller) {
-  const timer = setTimeout(() => controller.abort(), 45000)
+async function complete(
+  { key, model },
+  messages,
+  max_tokens,
+  controller,
+  timeout = 45000,
+) {
+  const timer = setTimeout(() => controller.abort(), timeout)
   try {
     const res = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
@@ -61,10 +79,7 @@ async function complete({ key, model }, system, data, max_tokens, controller) {
         max_tokens,
         thinking: { type: 'disabled' },
         response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: JSON.stringify(data) },
-        ],
+        messages,
       }),
     })
     if (!res.ok)
@@ -91,11 +106,43 @@ async function complete({ key, model }, system, data, max_tokens, controller) {
 export function testKey(key, model, controller) {
   return complete(
     credentials(key, model),
-    '只输出 JSON 对象 {"reply":"ok"}。',
-    { q: '连接测试' },
+    [
+      { role: 'system', content: '只输出 JSON 对象 {"reply":"ok"}。' },
+      { role: 'user', content: JSON.stringify({ q: '连接测试' }) },
+    ],
     64,
     controller,
   )
+}
+
+/**
+ * Send a trusted, already-structured messages array (including optional
+ * image_url parts) with the current in-memory key. The key never leaves this
+ * module and is never returned to callers. Used by the rich AI-clay generator
+ * and its multi-view reviewer; ordinary chat continues to use askFish().
+ */
+export async function requestModel(
+  messages,
+  { maxTokens = 6500, timeout = 65000 } = {},
+) {
+  if (!active) throw new ConnectionError('尚未启用 DeepSeek 直连。')
+  if (!Array.isArray(messages) || !messages.length)
+    throw new ConnectionError('请求内容为空。')
+  const controller = new AbortController()
+  requests.add(controller)
+  try {
+    const result = await complete(
+      active,
+      messages,
+      maxTokens,
+      controller,
+      timeout,
+    )
+    if (controller.signal.aborted) throw new ConnectionError('请求已取消。')
+    return result
+  } finally {
+    requests.delete(controller)
+  }
 }
 
 // Keep Vite's local proxy as the default for development. Pages and the
@@ -119,10 +166,14 @@ export async function askFish(kind, payload) {
   const controller = new AbortController()
   requests.add(controller)
   try {
+    const system = spirit ? spiritPrompt : whalePrompt,
+      data = spirit || active.memory ? payload : { q: payload.q }
     const result = await complete(
       active,
-      spirit ? spiritPrompt : whalePrompt,
-      spirit || active.memory ? payload : { q: payload.q },
+      [
+        { role: 'system', content: system },
+        { role: 'user', content: JSON.stringify(data) },
+      ],
       spirit ? 1000 : 2500,
       controller,
     )

@@ -314,6 +314,15 @@ def sun_court():
         put(foundation(L),s*8.81,3.35,-8.36)
         put(cascade(),s*8.81,3.35,-6.96)
         # Leave the central sky open.
+    # The two high belvederes used to be dead ends: both upper flights arrived
+    # at separate side decks above the north bridge. A lightweight cross bridge
+    # at the same height joins their inner ends into one looping sky walk, so
+    # visitors can return to the ground on the opposite side instead of
+    # retracing both stair flights. Keep the overpass kind so the original
+    # north bridge and the lower Sun Court crossing remain walkable underneath.
+    deck(0,-7.62,6.4,13.44,2.48,P,'overpass')
+    for rail_z in (-8.68,-6.56):
+        put(balustrade(11.2),0,6.4,rail_z)
     deck(0,-13.4,4,4.4,3,P,'overpass')
     put(colonnade(P,5.84,4.08,2.27),0,-.98,-12.83)
     put(colonnade(P,5.84,4.08,2.27),0,-.98,-14.1)

@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "offline": "vite build && node bundle.js",
-    "test": "node --test test.js dianjing.test.js"
+    "test": "node --test test.js dianjing.test.js sculpt.test.js"
   },
   "dependencies": {
     "gifenc": "1.0.3",

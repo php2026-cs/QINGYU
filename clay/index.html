@@ -63,9 +63,21 @@
         ><input type="checkbox" id="whale-memory" />
         对话时附带近期聊天、喜好和作品名</label
       >
+      <label class="context"
+        ><input type="checkbox" id="whale-review" />
+        生成黏土后自动做多视角视觉审查与修正</label
+      >
+      <label
+        >审查轮数
+        <select id="whale-rounds">
+          <option value="1">快速 · 1 轮</option>
+          <option value="3">标准 · 3 轮</option>
+          <option value="5">细致 · 5 轮</option>
+        </select>
+      </label>
       <p class="sub">
         测试、对话和点睛会直连 DeepSeek
-        官方接口，可能计费。测试仅发送一句测试消息。点睛发送名称、用途和特征摘要，改写时附带旧术式，不上传原图。
+        官方接口，可能计费。测试仅发送一句测试消息。点睛发送名称、用途和特征摘要，改写时附带旧术式，不上传原图。启用自动视觉审查后，每只 AI 黏土草稿还会把九视角总览、六张局部特写、编号分割图和参考图（如提供）发给同一个模型，每轮最多产生两次请求，轮数越多费用越高。
       </p>
       <p id="whale-status" role="status"></p>
       <div class="row">
