@@ -522,3 +522,75 @@ footer small {
 #garden::before {
   transition: background 1.4s;
 }
+
+#api.linked::before {
+  content: '● ';
+  color: #447f69;
+}
+#whale-config {
+  margin-bottom: 6px;
+  color: #305e59;
+  background: #dfede7;
+  border-radius: 9px;
+  box-shadow: none;
+}
+#connection {
+  width: min(460px, 95vw);
+  color: #284540;
+  background: #fbf8ee;
+  border-radius: 18px;
+  max-height: 90dvh;
+  overflow: auto;
+}
+#connection label {
+  display: block;
+  margin: 14px 0;
+}
+#connection input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  margin-top: 5px;
+  border-radius: 8px;
+  background: #fffef9;
+  border: 1px solid #ccd7ce;
+  font-size: 16px;
+  user-select: text;
+  box-shadow: none;
+}
+#connection .context {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#connection input[type='checkbox'] {
+  accent-color: #396b63;
+  width: 18px;
+  height: 18px;
+}
+#connection button {
+  min-height: 42px;
+  border-radius: 9px;
+}
+#connection .main {
+  background: #305b56;
+}
+#whale-status {
+  min-height: 1.6em;
+  color: #35685f;
+}
+#whale-clear {
+  color: #944936;
+}
+#connection .row {
+  margin-bottom: 0;
+}
+@media (max-width: 360px) {
+  nav button {
+    padding: 4px 5px;
+    letter-spacing: 0;
+  }
+  #connection .row button {
+    padding: 5px 6px;
+  }
+}

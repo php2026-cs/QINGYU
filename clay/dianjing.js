@@ -3,6 +3,7 @@
 // 只通过 main.js 的少量接线接触现有游戏。
 import * as T from 'three'
 import './dianjing.css'
+import { askFish } from './deepseek'
 import { scene, cam } from './sky'
 import { group, box, ball, cyl, ring, hero } from './land'
 import { solid } from './physics'
@@ -1332,7 +1333,7 @@ export function setupDianjing({ $, panel, dialog, tell, grantSprint }) {
     )
     root.append(
       paragraph(
-        '名字和用途是你的决定，大肥鱼不得改名或偷换用途。请大肥鱼点睛时会发送名称、用途和图片的颜色/尺寸摘要；不会上传原图。当前没有服务端或没有密钥时，会提供明确标注来源的本地模板。',
+        '名字和用途是你的决定，大肥鱼不得改名或偷换用途。请大肥鱼点睛时会发送名称、用途和图片的颜色/尺寸摘要；不会上传原图。可在右上角「API Key」启用直连，未接通时会提供标明来源的本地模板。',
       ),
     )
     const msg = message('')
@@ -1526,42 +1527,28 @@ export function setupDianjing({ $, panel, dialog, tell, grantSprint }) {
     renderGenerating(state)
 
     let proposal
-    if (location.protocol === 'file:') {
-      proposal = makeLocalProposal(
-        state,
-        '当前是离线文件，没有可用服务端，已采用本地术式。',
-      )
-    } else {
-      try {
-        const response = await fetch('./api/dianjing', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(request.value),
-        })
-        if (!response.ok) throw new Error('server ' + response.status)
-        const out = await response.json()
-        if (out.offline) {
-          proposal = makeLocalProposal(
-            state,
-            '当前没有配置大肥鱼密钥，已采用本地术式。',
-          )
-        } else if (out.ok === true) {
-          const envelope = validateEnvelope({
-            reply: out.reply,
-            coverage: out.coverage,
-            limitations: out.limitations,
-            spell: out.spell,
-          })
-          if (!envelope.ok) throw new Error('invalid envelope')
-          proposal = { source: 'ai', envelope: envelope.value }
-        } else throw new Error('bad response')
-      } catch (error) {
-        console.warn('点睛联网未成功，已改用本地模板', error?.message || error)
+    try {
+      const out = await askFish('dianjing', request.value)
+      if (out.offline) {
         proposal = makeLocalProposal(
           state,
-          '大肥鱼暂时联系不上或返回的术式未通过校验，已采用本地术式。',
+          '当前没有配置大肥鱼密钥，已采用本地术式。',
         )
-      }
+      } else if (out.ok === true) {
+        const envelope = validateEnvelope({
+          reply: out.reply,
+          coverage: out.coverage,
+          limitations: out.limitations,
+          spell: out.spell,
+        })
+        if (!envelope.ok) throw new Error('invalid envelope')
+        proposal = { source: 'ai', envelope: envelope.value }
+      } else throw new Error('bad response')
+    } catch {
+      proposal = makeLocalProposal(
+        state,
+        '大肥鱼暂时联系不上或返回的术式未通过校验，已采用本地术式。',
+      )
     }
     if (ui !== state || seq !== state.genSeq || !panel.open) return
     state.generating = false

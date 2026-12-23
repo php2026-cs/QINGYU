@@ -13,3 +13,4 @@
 - 开发工具的模型凭据与大肥鱼对话服务分别配置。不要把密钥写入网页或提交到 Git。此项目独立于上层原网站，发布前确认目标与模型许可。
 - 验收时额外走一遍：新建并保存作品 → 试炼台测三项 → 通过浮舟后架云舟 → 走到试炼小岛领取造物师奖励 → 刷新后云舟仍可通行。修改作品后旧印记应失效。
 - 新增高廊由 blender/sky_courts.py 生成 SkyCourts.blend、models/sky-courts.glb 和 models/courts.json。重建命令见 README。提交可走结构变更时同步三份产物，保持 Court0 至 Court6 与 terrain.js 索引一致。北桥穿过日轮天街，验收时分别走上下两层。
+- 发布 clay-isles 时保留右上角和对话中的 API Key 入口。connection.js 控制设置，deepseek.js 管理页面内存中的直连密钥，prompts.js 与本机服务共用提示。不要持久化页面密钥或打包真实密钥。验证清除后能回退，并标明是否使用模拟上游。

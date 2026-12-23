@@ -45,8 +45,7 @@ test('clay is usable: solid lumps sink, flat bases hold, rings float and sails c
     const model = blank()
     for (let z = z0; z <= z1; z++)
       for (let y = y0; y <= y1; y++)
-        for (let x = x0; x <= x1; x++)
-          model.field[x + y * N + z * N * N] = 1
+        for (let x = x0; x <= x1; x++) model.field[x + y * N + z * N * N] = 1
     return model
   }
   const platform = analyzeClay(box(33, 63, 45, 49, 33, 63))
@@ -251,4 +250,81 @@ test('Blender routes connect both staircases, each summit and the two levels of 
     [0, -13.4, 0],
     [0, -17, 0],
   ])
+})
+
+test('Pages keeps the DeepSeek settings entry in both navigation and chat', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const source = (file) => readFile(new URL(file, import.meta.url), 'utf8')
+  const html = await source('index.html')
+  assert.match(html, /<nav>[\s\S]*id="api"[\s\S]*<\/nav>/)
+  assert.match(html, /type="password"\s+id="whale-key"/)
+  for (const id of ['whale-test', 'whale-save', 'whale-clear'])
+    assert.ok(html.includes('id="' + id + '"'))
+  assert.match(await source('studio.js'), /id="whale-config"/)
+})
+
+test('Direct DeepSeek uses only the official endpoint and opt-in context (mock)', async (t) => {
+  const fish = await import('./deepseek.js')
+  const secret = 'test-only-in-memory'
+  const payload = {
+    q: '小兔',
+    history: [['测试', '回信']],
+    works: ['纸船'],
+    likes: ['青瓷'],
+  }
+  const sent = []
+  t.after(() => fish.clearKey())
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(url, 'https://api.deepseek.com/chat/completions')
+    assert.equal(init.redirect, 'error')
+    assert.equal(init.headers.Authorization, 'Bearer ' + secret)
+    assert(!init.body.includes(secret))
+    const body = JSON.parse(init.body)
+    sent.push(JSON.parse(body.messages[1].content))
+    return Response.json({
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              reply: '小兔来了',
+              parts: [[1]],
+              memory: '',
+            }),
+          },
+        },
+      ],
+    })
+  })
+  await fish.testKey(secret, fish.defaultModel, new AbortController())
+  assert.equal(fish.connected(), false)
+  assert.deepEqual(sent[0], { q: '连接测试' })
+  fish.configure(secret, fish.defaultModel, false)
+  const reply = await fish.askFish('whale', payload)
+  assert.equal(reply.parts, null)
+  assert.deepEqual(sent[1], { q: payload.q })
+  fish.configure('', fish.defaultModel, true)
+  await fish.askFish('whale', payload)
+  assert.deepEqual(sent[2], payload)
+  assert(!JSON.stringify(fish.settings()).includes(secret))
+  fish.clearKey()
+  assert.equal(fish.connected(), false)
+  assert.throws(() => fish.configure('', fish.defaultModel, false))
+})
+
+test('Direct connection errors do not echo provider details or credentials (mock)', async (t) => {
+  const fish = await import('./deepseek.js')
+  const mockKey = 'test-in-memory-only'
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response(mockKey, { status: 401 }),
+  )
+  await assert.rejects(
+    fish.testKey(mockKey, fish.defaultModel, new AbortController()),
+    (e) => {
+      assert.match(fish.describeError(e), /无效/)
+      assert(!fish.describeError(e).includes(mockKey))
+      return true
+    },
+  )
 })

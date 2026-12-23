@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { askFish, connected, describeError } from './deepseek'
 import { editor } from './editor'
 import { bake } from './paint'
 import { form, lump, geometry, valid } from './clay'
@@ -6,7 +7,15 @@ import { demo } from './designs'
 import { analyzeClay } from './clay-stats'
 const key = 'clay-isles-v1'
 const credits = `<details><summary>大肥鱼 · 模型署名</summary>非官方同人角色 <a href="https://www.bilibili.com/opus/1231977657712771073">溟月 · 上善无形</a>，<a href="https://t.bilibili.com/1231980045693616162">女仆版 · ZipZipPipe</a>，<a href="https://github.com/PekolandBBQ/Deepseek-Dafeiyu-Chibi-3D-Model">Q 版模型 · PekolandBBQ</a>。原始文件未改动，游戏实时控制姿态与表情。参考 merzlin 的 shenshen 桌宠。<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>，仅限非商业使用。</details>`
-export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
+export function setupStudio({
+  $,
+  panel,
+  dialog,
+  tell,
+  cabinet,
+  note,
+  openConnection,
+}) {
   let data = JSON.parse(localStorage.getItem(key) || 'null') || {
     clay: 0,
     history: [],
@@ -160,7 +169,7 @@ export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
   function home() {
     dialog(
       '鲸尾小屋 · 大肥鱼的日记',
-      '<p id="diary"></p><p id="likes"></p><button id="forget">清除对话记忆</button><p class="sub">只清除聊天和喜好，保留作品。启用云端对话后会向 DeepSeek 发送本次提问、最近对话、喜好和作品名。</p>' +
+      '<p id="diary"></p><p id="likes"></p><button id="forget">清除对话记忆</button><p class="sub">只清除聊天和喜好，保留作品。启用云端对话后会向 DeepSeek 发送提问。直连时可自行选择是否附带记忆。</p>' +
         credits,
     )
     $('#diary').textContent = entries.length
@@ -217,30 +226,21 @@ export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
     await loaded
     const works = entries.slice(0, 10).map((w) => w.name)
     try {
-      if (
-        location.protocol === 'file:' ||
-        (import.meta.env.PROD && location.hostname.endsWith('github.io'))
-      )
-        throw Error()
-      const res = await fetch('./api/whale', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          q,
-          history,
-          works,
-          likes: data.likes.slice(-8),
-        }),
+      const out = await askFish('whale', {
+        q,
+        history,
+        works,
+        likes: data.likes.slice(-8),
       })
-      if (!res.ok) throw Error()
-      const out = await res.json()
+      if (out.offline) throw Error()
       if (typeof out.reply !== 'string') throw Error()
       pair[1] = out.reply
       if (out.memory) data.likes.push(out.memory)
       if (valid(out.parts)) proposal = out.parts
-    } catch {
+    } catch (e) {
       proposal = demo(q)
       pair[1] =
+        (connected() ? describeError(e) + ' ' : '') +
         '离线 · ' +
         (proposal
           ? '我捏好啦，打开示范就能接着改。'
@@ -263,15 +263,22 @@ export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
   function chat() {
     dialog(
       '大肥鱼',
-      `<div id="chat"></div><div id="demo" hidden><button class="main" id="use">接手示范</button> <button id="trace">临摹</button> <button id="base">半成品</button></div>
+      `<button id="whale-config" aria-haspopup="dialog">${connected() ? 'API Key · 已启用' : '设置 API Key'}</button><div id="chat"></div><div id="demo" hidden><button class="main" id="use">接手示范</button> <button id="trace">临摹</button> <button id="base">半成品</button></div>
  <div class="row" id="ideas"><button>围巾企鹅</button><button>小兔</button><button>小鲸鱼</button></div>
  <form id="ask" class="row"><input id="q" maxlength="300" placeholder="我想捏……" autocomplete="off"><button class="main" id="send">发送</button></form>
- <p class="sub">记忆保存在本机 · 接通 DeepSeek 时会发送近期对话、喜好与作品名。离线可用 3 种示范。</p>${credits}`,
+ <p class="sub">记忆保存在本机 · 直连时可选是否附带记忆。离线可用 3 种示范。</p>${credits}`,
     )
+    $('#whale-config').onclick = openConnection
     $('#ask').onsubmit = (e) => {
       e.preventDefault()
       const q = $('#q').value.trim()
       $('#q').value = ''
+      if (/^sk-[a-zA-Z0-9_-]{12,}$/.test(q)) {
+        openConnection()
+        $('#whale-status').textContent =
+          '请把密钥粘贴到 API Key 一栏，聊天中未保存。'
+        return
+      }
       ask(q)
     }
     for (const b of $('#ideas').children)
@@ -302,5 +309,14 @@ export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
       return stats
     },
   }
-  return { chat, dig, gallery, work, home, stock: () => data.clay, grant, works }
+  return {
+    chat,
+    dig,
+    gallery,
+    work,
+    home,
+    stock: () => data.clay,
+    grant,
+    works,
+  }
 }

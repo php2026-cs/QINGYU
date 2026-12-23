@@ -19,6 +19,9 @@
       ><button id="garden" title="切换庭院配色" aria-label="切换庭院配色">
         青瓷</button
       ><button id="light">晨曦</button><button id="audio">声音</button>
+      <button id="api" aria-haspopup="dialog" title="大肥鱼 · DeepSeek 设置">
+        API Key
+      </button>
     </nav>
     <div id="tags"></div>
     <footer>
@@ -29,6 +32,48 @@
     <div id="stick"><i></i></div>
     <button id="jump">跳</button>
     <dialog id="panel"></dialog>
+    <dialog id="connection" aria-labelledby="connection-title">
+      <button id="whale-close" class="close" aria-label="关闭设置">×</button>
+      <h2 id="connection-title">大肥鱼 · DeepSeek</h2>
+      <p class="sub">
+        密钥只在当前页面内存中使用，刷新或关闭页面后清除。仅在可信设备和页面上填写。
+      </p>
+      <label
+        >API Key
+        <input
+          type="password"
+          id="whale-key"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          maxlength="512"
+        />
+      </label>
+      <label
+        >模型名称
+        <input
+          id="whale-model"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          maxlength="80"
+        />
+      </label>
+      <label class="context"
+        ><input type="checkbox" id="whale-memory" />
+        对话时附带近期聊天、喜好和作品名</label
+      >
+      <p class="sub">
+        测试、对话和点睛会直连 DeepSeek
+        官方接口，可能计费。测试仅发送一句测试消息。点睛发送名称、用途和特征摘要，改写时附带旧术式，不上传原图。
+      </p>
+      <p id="whale-status" role="status"></p>
+      <div class="row">
+        <button class="main" id="whale-test">测试并启用</button>
+        <button id="whale-save">直接启用</button>
+        <button id="whale-clear">清除密钥</button>
+      </div>
+    </dialog>
     <div id="veil"></div>
     <script type="module" src="./main.js"></script>
   </body>

@@ -1,4 +1,5 @@
 import './style.css'
+import { setupConnection } from './connection'
 import { currentGarden, nextGarden } from './palette'
 import { step, solids, contact } from './physics'
 import { magic, action, drop, physics, tap } from './magic'
@@ -33,7 +34,16 @@ function dialog(title, html) {
   if (!panel.open) panel.showModal()
   clear()
 }
-const studio = setupStudio({ $, panel, dialog, tell, cabinet, note })
+const openConnection = setupConnection($, clear)
+const studio = setupStudio({
+  $,
+  panel,
+  dialog,
+  tell,
+  cabinet,
+  note,
+  openConnection,
+})
 const trial = setupTrial({ studio, $, panel, dialog, tell })
 setupDiorama()
 loadCourts()
@@ -113,7 +123,7 @@ function clear() {
 }
 addEventListener('blur', clear)
 addEventListener('keydown', (e) => {
-  if (panel.open) return
+  if (panel.open || $('#connection').open) return
   if (!e.repeat) {
     sound()
     if (e.code === 'Space') {
@@ -334,7 +344,8 @@ function frame(ms) {
   const dt = Math.min(0.08, (ms - (last ?? ms)) / 1000)
   last = ms
   t += dt
-  if (!panel.open) for (let d = dt; d > 0; d -= 0.013) move(Math.min(0.013, d))
+  if (!panel.open && !$('#connection').open)
+    for (let d = dt; d > 0; d -= 0.013) move(Math.min(0.013, d))
   // Frame tall landmarks on approach and return to follow mode facing home.
   const distance = Math.hypot(p.x, p.z)
   const alignment =
