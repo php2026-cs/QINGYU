@@ -2,8 +2,26 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { form, brush, geometry, valid, lump } from './clay.js'
 import { demo } from './designs.js'
-import { spans, supported } from './terrain.js'
+import { spans, supported, annex } from './terrain.js'
 import { Vector3 } from 'three'
+import { song } from './sound.js'
+import { analyzeClay } from './clay-stats.js'
+test('soundtrack is a complete 32-bar phrase in G major', () => {
+  const chords = new Set(['G', 'Em', 'C', 'D', 'Dsus', 'Am', 'Bm', 'Cadd9'])
+  const scale = new Set([7, 9, 11, 0, 2, 4, 6])
+  assert.equal(song.chords.length, 32)
+  assert.equal(song.melody.length, 32)
+  assert.ok(song.chords.every((c) => chords.has(c)))
+  song.melody.forEach((notes, bar) => {
+    let last = 0
+    for (const [pitch, beat, length] of notes) {
+      assert(scale.has(pitch % 12), `bar ${bar + 1} pitch ${pitch}`)
+      assert.ok(beat >= last - 1e-9, `bar ${bar + 1} melody overlaps`)
+      assert.ok(length > 0 && beat + length <= 4 + 1e-9)
+      last = beat + length
+    }
+  })
+})
 test('6 radial spans and open void', () => {
   assert.equal(new Set(spans.map((s) => s.i + '-' + s.j)).size, 6)
   assert(spans.every((s) => s.j === 6))
@@ -12,6 +30,47 @@ test('6 radial spans and open void', () => {
     for (let d = 0; d <= len; d += 0.08)
       assert(supported(p.x + ux * d, p.z + uz * d))
   assert.equal(supported(12, 4), false)
+})
+test('clay is usable: solid lumps sink, flat bases hold, rings float and sails catch wind', () => {
+  const lumpStats = analyzeClay(form(lump))
+  assert.equal(lumpStats.pass.float, false)
+  assert.equal(lumpStats.pass.stable, false)
+  assert.equal(lumpStats.pass.wind, false)
+
+  const blank = () => ({
+    field: new Float32Array(N ** 3).fill(-1),
+    rgb: new Uint8Array(N ** 3 * 3),
+  })
+  const box = (x0, x1, y0, y1, z0, z1) => {
+    const model = blank()
+    for (let z = z0; z <= z1; z++)
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++)
+          model.field[x + y * N + z * N * N] = 1
+    return model
+  }
+  const platform = analyzeClay(box(33, 63, 45, 49, 33, 63))
+  assert.equal(platform.pass.stable, true)
+  assert.equal(platform.pass.float, false)
+
+  const plate = analyzeClay(box(28, 68, 20, 60, 46, 48))
+  assert.equal(plate.pass.wind, true)
+  assert.equal(plate.pass.stable, false)
+
+  const ring = []
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2
+    ring.push([
+      0.46 * Math.sin(a),
+      0,
+      0.46 * Math.cos(a),
+      0.17,
+      0.3,
+      0.17,
+      '#ed9976',
+    ])
+  }
+  assert.equal(analyzeClay(form(ring)).pass.float, true)
 })
 test('valid demo geometry and bounded untrusted input', () => {
   for (const name of ['兔', '企鹅', '鲸鱼']) {
@@ -126,6 +185,15 @@ test('interpolated stroke colours survive baking and leave geometry intact', () 
   assert.equal(behind, 0)
 })
 import { solid, step } from './physics.js'
+test('low clay bridges are walked onto and the reward islet is supported', () => {
+  assert.ok(supported(annex.x, annex.z))
+  solid(20, 20, 1, 0.2, 1, 0)
+  const p = new Vector3(20, 0, 18.2),
+    v = new Vector3(0, 0, 4)
+  for (let i = 0; i < 25; i++) step(p, v, 0.013, 0.34)
+  assert.ok(Math.abs(p.y - 0.2) < 1e-6)
+  assert.ok(p.z > 19)
+})
 test('wall sliding, jump landing and bouncing off a rotated box', () => {
   solid(0, 0, 2, 0.7, 0.5, Math.PI / 2)
   const p = new Vector3(1, 0, 0),

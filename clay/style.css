@@ -327,3 +327,113 @@ body:has(#chat) dialog[open]::backdrop {
     white-space: normal;
   }
 }
+.trial-list {
+  display: grid;
+  gap: 6px;
+  max-height: 42dvh;
+  overflow: auto;
+  padding-right: 2px;
+}
+.trial-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  border-radius: 14px;
+}
+.trial-item > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trial-seals {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+}
+.trial-seals .seal {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #eadfd2;
+  color: #978574;
+  font-size: 11px;
+  font-style: normal;
+}
+.trial-seals .seal.on {
+  background: #396b79;
+  color: #fff9e9;
+}
+.trial-metrics {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.trial-metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 9px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #fff9f0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.trial-metric > span {
+  flex: 1;
+  min-width: 170px;
+}
+.trial-badge {
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: normal;
+}
+.trial-badge.ok {
+  background: #d7ebe2;
+  color: #2e6653;
+}
+.trial-badge.no {
+  background: #f6ddd4;
+  color: #9b5546;
+}
+.trial-seal {
+  color: #8b7a6b;
+  font-size: 11px;
+  font-style: normal;
+}
+.trial-seal.on {
+  color: #2e6653;
+  font-weight: bold;
+}
+.trial-note {
+  margin: 6px 0;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #fff3d9;
+  font-size: 12px;
+}
+.trial-note.good {
+  background: #d9efe6;
+  color: #2b5f4f;
+}
+.trial-note.bad {
+  background: #fbe2d7;
+  color: #8b4c3e;
+}
+.trial-actions button {
+  flex: 1;
+}
+.trial-deploy-note {
+  flex: 1;
+  min-width: 160px;
+  margin: 0;
+}

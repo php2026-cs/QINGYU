@@ -3,6 +3,7 @@ import { editor } from './editor'
 import { bake } from './paint'
 import { form, lump, geometry, valid } from './clay'
 import { demo } from './designs'
+import { analyzeClay } from './clay-stats'
 const key = 'clay-isles-v1'
 const credits = `<details><summary>大肥鱼 · 模型署名</summary>非官方同人角色 <a href="https://www.bilibili.com/opus/1231977657712771073">溟月 · 上善无形</a>，<a href="https://t.bilibili.com/1231980045693616162">女仆版 · ZipZipPipe</a>，<a href="https://github.com/PekolandBBQ/Deepseek-Dafeiyu-Chibi-3D-Model">Q 版模型 · PekolandBBQ</a>。原始文件未改动，游戏实时控制姿态与表情。参考 merzlin 的 shenshen 桌宠。<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>，仅限非商业使用。</details>`
 export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
@@ -73,6 +74,11 @@ export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
     note(4, 0.11)
     tell('挖到一块黏土！去右边的陶轮试试吧')
   }
+  function grant(amount) {
+    data.clay += amount
+    persist()
+    return data.clay
+  }
   function edit(model, title, id, reference, paid = false) {
     if (paid && !data.clay) {
       tell('先去左边挖一块黏土')
@@ -88,11 +94,13 @@ export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
       reference,
       save: async (name, model) => {
         await loaded
+        const stats = analyzeClay(model)
         const work = {
           name,
           model: structuredClone(model),
           id: id || crypto.randomUUID(),
           time: Date.now(),
+          stats,
         }
         await store('put', work)
         if (paid) data.clay--
@@ -100,6 +108,7 @@ export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
         data.page = 0
         persist()
         display()
+        window.dispatchEvent(new Event('clay-work-saved'))
         note(5)
         note(7, 0.24)
         tell('「' + name + '」已放进陈列柜')
@@ -276,5 +285,22 @@ export function setupStudio({ $, panel, dialog, tell, cabinet, note }) {
       )
     renderChat()
   }
-  return { chat, dig, gallery, work, home, stock: () => data.clay }
+  // Saved works are shared with the trial court. Older records are analysed
+  // lazily and written back once, so existing saves keep working untouched.
+  const works = {
+    async list() {
+      await loaded
+      return entries
+    },
+    async stats(work) {
+      if (work.stats?.version === 1) return work.stats
+      const stats = analyzeClay(work.model)
+      if (stats) {
+        work.stats = stats
+        await store('put', work)
+      }
+      return stats
+    },
+  }
+  return { chat, dig, gallery, work, home, stock: () => data.clay, grant, works }
 }

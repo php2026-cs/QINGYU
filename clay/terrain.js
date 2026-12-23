@@ -25,6 +25,9 @@ export const spans = islands.slice(0, 6).map((p, i) => {
   const len = Math.hypot(p.x, p.z)
   return { p, i, j: 6, len, ux: -p.x / len, uz: -p.z / len, width: 2.65 }
 })
+// A small reward islet west of the main island. It is reached by placing a
+// certified floating clay work across the gap like a raft.
+export const annex = { x: -13.45, z: 0.9, r: 2.85 }
 export function local(i, x, z) {
   const p = islands[i],
     c = Math.cos(p.yaw),
@@ -32,6 +35,7 @@ export function local(i, x, z) {
   return [p.x + x * c + z * s, p.z - x * s + z * c]
 }
 export function islandAt(x, z) {
+  if (Math.hypot(x - annex.x, z - annex.z) <= annex.r) return 6
   return islands.findIndex((p) => Math.hypot(x - p.x, z - p.z) <= p.r)
 }
 export function supported(x, z) {

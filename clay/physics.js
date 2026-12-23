@@ -2,7 +2,7 @@ import { supported } from './terrain.js'
 // Upright bodies use feet coordinates. Resolve in obstacle-local space.
 export const solids = []
 export function solid(x, z, r, top, depth = 0, angle = 0) {
-  solids.push({
+  const body = {
     x,
     z,
     r,
@@ -11,7 +11,9 @@ export function solid(x, z, r, top, depth = 0, angle = 0) {
     c: Math.cos(angle),
     s: Math.sin(angle),
     bound: Math.hypot(r, depth),
-  })
+  }
+  solids.push(body)
+  return body
 }
 export function contact(p, b, r) {
   const dx = p.x - b.x,
@@ -53,6 +55,12 @@ export function step(p, v, dt, r, bounce = 0) {
       const hit = contact(p, b, r)
       if (!hit) continue
       if (old >= b.top) {
+        floor = Math.max(floor, b.top)
+        continue
+      }
+      // Low ledges (steps, plaques, clay bridges) are walked onto rather than
+      // pushed against. Taller obstacles keep their wall-like behaviour.
+      if (b.top - old <= 0.32) {
         floor = Math.max(floor, b.top)
         continue
       }

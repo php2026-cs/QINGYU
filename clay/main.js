@@ -3,11 +3,14 @@ import { step, solids, contact } from './physics'
 import { magic, action, drop, physics, tap, mission, badges } from './magic'
 import * as T from 'three'
 import { scene, cam, renderer, atmosphere, cycle } from './sky'
-import { names, spans, islands, islandAt } from './terrain'
+import { names, spans, islands, islandAt, annex } from './terrain'
 import { hero, body, feet, arms, shadowFoot, breeze, cabinet } from './land'
 import { animateFish } from './whale'
 import { note, sound, mute, tone } from './sound'
 import { setupStudio } from './studio'
+import { setupTrial, trialSite, trialAnnex } from './trial'
+import { setupDiorama } from './diorama'
+import { setupDianjing, dianjingSite } from './dianjing'
 const $ = (s) => document.querySelector(s),
   panel = $('#panel'),
   canvas = renderer.domElement
@@ -28,12 +31,18 @@ function dialog(title, html) {
   clear()
 }
 const studio = setupStudio({ $, panel, dialog, tell, cabinet, note })
+const trial = setupTrial({ studio, $, panel, dialog, tell })
+setupDiorama()
+let dianjing
 const sites = [
   ['大肥鱼', 0, -1.32, 2.46, studio.chat],
   ['无限黏土', -3.45, 1.12, 1.91, studio.dig],
   ['陶轮工坊', 3.45, 1.12, 1.92, studio.work],
   ['陈列柜', 3.5, -3.5, 3.42, studio.gallery],
   ['鲸尾小屋', -3.35, -3.6, 5.23, studio.home],
+  ['造物试炼台', trialSite[0], trialSite[1], 1.55, trial.open],
+  ['试炼星台', trialAnnex[0], trialAnnex[1], 1.45, trial.reward],
+  ['点睛台', dianjingSite[0], dianjingSite[1], 2.0, () => dianjing.open()],
 ]
 const p = hero.position,
   vel = new T.Vector3(),
@@ -117,7 +126,19 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(e.code))
 let start,
   overview = 0,
-  boost = 0
+  boost = 0,
+  magicTaps = 0
+dianjing = setupDianjing({
+  $,
+  panel,
+  dialog,
+  tell,
+  grantSprint(seconds) {
+    if (boost > 0) return false
+    boost = Math.min(4, Math.max(0, seconds))
+    return true
+  },
+})
 const fingers = new Map()
 function gap() {
   const [a, b] = fingers.values()
@@ -151,7 +172,12 @@ canvas.onpointermove = (e) => {
 canvas.onpointerup = (e) => {
   fingers.delete(e.pointerId)
   if (e.pointerId !== drag?.pointerId) return
-  if (start && !respawn) tap(e, tell)
+  if (start && !respawn) {
+    if (!dianjing.tap(e)) {
+      magicTaps++
+      tap(e, tell)
+    }
+  }
   drag = start = null
 }
 canvas.onpointercancel = (e) => {
@@ -217,7 +243,7 @@ function map() {
     Y = (z) => 165 + z * 4.4
   dialog(
     '七岛航图',
-    `<svg viewBox="0 0 360 330" width="100%">${spans.map(({ p, j }) => `<line x1="${X(p.x)}" y1="${Y(p.z)}" x2="${X(islands[j].x)}" y2="${Y(islands[j].z)}" stroke="#c3ae98" stroke-width="2"/>`).join('')}${islands.map(({ x, z, r }, i) => `<circle cx="${X(x)}" cy="${Y(z)}" r="${r * 4.4}" fill="${badges() & (1 << i) ? '#ffcd86' : '#addece'}"/><text x="${X(x)}" y="${Y(z) + 5}" text-anchor="middle">${names[i]}</text>`).join('')}<circle cx="${X(p.x)}" cy="${Y(p.z)}" r="5" fill="#d05e51"/></svg>红点是你 · 六桥直通主岛 · 金色为已完成 <button id="return">回主岛</button>`,
+    `<svg viewBox="0 0 360 330" width="100%">${spans.map(({ p, j }) => `<line x1="${X(p.x)}" y1="${Y(p.z)}" x2="${X(islands[j].x)}" y2="${Y(islands[j].z)}" stroke="#c3ae98" stroke-width="2"/>`).join('')}<line x1="${X(0)}" y1="${Y(0)}" x2="${X(annex.x)}" y2="${Y(annex.z)}" stroke="#c3ae98" stroke-width="2" stroke-dasharray="4 4"/>${islands.map(({ x, z, r }, i) => `<circle cx="${X(x)}" cy="${Y(z)}" r="${r * 4.4}" fill="${badges() & (1 << i) ? '#ffcd86' : '#addece'}"/><text x="${X(x)}" y="${Y(z) + 5}" text-anchor="middle">${names[i]}</text>`).join('')}<circle cx="${X(annex.x)}" cy="${Y(annex.z)}" r="${annex.r * 4.4}" fill="#cfe7dd"/><text x="${X(annex.x)}" y="${Y(annex.z) + 4}" text-anchor="middle" font-size="9">试炼小岛</text><circle cx="${X(p.x)}" cy="${Y(p.z)}" r="5" fill="#d05e51"/></svg>红点是你 · 六桥直通主岛 · 金色为已完成 · 虚线通往试炼小岛 <button id="return">回主岛</button>`,
   )
   $('#return').onclick = () => {
     panel.close()
@@ -357,14 +383,18 @@ function frame(ms) {
     }
   }
   magic(t, dt, yaw)
+  trial.update(dt)
+  dianjing.update(dt, t)
   option = action(tell, min)
   $('#act').textContent =
     (matchMedia('(pointer: coarse)').matches ? '' : 'E　') +
     (option?.label || nearest?.[0] || '查看航图')
   $('#drop').hidden = !option?.canDrop
   $('#mission').textContent = mission(islandAt(p.x, p.z))
+  const atTrialIsle =
+    Math.hypot(p.x - annex.x, p.z - annex.z) <= annex.r
   $('#location').textContent =
-    (names[islandAt(p.x, p.z)] || '云桥') +
+    (atTrialIsle ? '试炼小岛' : names[islandAt(p.x, p.z)] || '云桥') +
     '　/　黏土 × ' +
     studio.stock() +
     (boost > 0 ? ' · 疾跑 ' + Math.ceil(boost) + 's' : '')
@@ -391,5 +421,18 @@ function frame(ms) {
     renderer.render(scene, cam)
   requestAnimationFrame(frame)
 }
-tell('轻点发光的物品，让它跟随你')
+tell('轻点发光的物品；西边的造物试炼台可以让作品变成工具')
+if (new URLSearchParams(location.search).has('debug'))
+  window.__clay = {
+    position: p,
+    sites,
+    trial,
+    studio,
+    renderer,
+    dianjing,
+    camera: cam,
+    getBoost: () => boost,
+    magicTapCount: () => magicTaps,
+    _setBoostForTest: (value) => (boost = Math.max(0, Number(value) || 0)),
+  }
 requestAnimationFrame(frame)
